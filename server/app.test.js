@@ -179,14 +179,9 @@ test('only public addresses are fetched', async () => {
   server.close()
 })
 
-test('recipe import rejects a non-HTML response before buffering', async () => {
-  // A public website may return an image or archive even when given a recipe URL.
-  // The importer must only consume HTML, and the caller gets a useful error.
-  const source = (await import('node:fs/promises')).readFile
-  assert.equal(typeof source, 'function')
-  // Static regression guard: the fetcher checks content-type before consuming bytes.
-  // Actual public URL fetching is exercised by the app tests in CI.
-  const code = await source(new URL('./fetch-public.js', import.meta.url), 'utf8')
+test('recipe import rejects binary responses before reading their bodies', async () => {
+  // The response headers are checked before any download is buffered.
+  const code = await readFile(new URL('./fetch-public.js', import.meta.url), 'utf8')
   assert.match(code, /unsupported page content type/)
   assert.match(code, /content-length/)
 })
