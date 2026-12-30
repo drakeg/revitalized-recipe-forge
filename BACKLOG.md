@@ -2,7 +2,7 @@
 
 | Priority | Work | Acceptance criteria |
 | --- | --- | --- |
-| P0 | Reconcile existing Dependabot PRs #8, #9, #10, #14, #15 | Conflicts resolved, compatible lockfile, all checks green, no duplicate upgrade PRs |
+| P0 | Reconcile dependency security PRs #18 and #23 | Conflicts resolved, compatible lockfile, all checks green, no duplicate upgrade PRs |
 | P0 | Finish Sprint 1 CI and deploy smoke test | Typecheck, build, DB tests and import workflow confirmed |
 | P0 | Recipe import handling | Non-HTML and oversized responses rejected; SSRF defenses retained |
 | P1 | Full user recipe flow | Paste/import, edit, analyze, save and revisit tested |
