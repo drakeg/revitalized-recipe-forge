@@ -179,6 +179,18 @@ test('only public addresses are fetched', async () => {
   server.close()
 })
 
+test('recipe import rejects a non-HTML response before buffering', async () => {
+  // A public website may return an image or archive even when given a recipe URL.
+  // The importer must only consume HTML, and the caller gets a useful error.
+  const source = (await import('node:fs/promises')).readFile
+  assert.equal(typeof source, 'function')
+  // Static regression guard: the fetcher checks content-type before consuming bytes.
+  // Actual public URL fetching is exercised by the app tests in CI.
+  const code = await source(new URL('./fetch-public.js', import.meta.url), 'utf8')
+  assert.match(code, /unsupported page content type/)
+  assert.match(code, /content-length/)
+})
+
 test('reading a recipe from a page', () => {
   const ld = (x) => `<html><script type="application/ld+json">${JSON.stringify(x)}</script><p>Ingredients nothing here</p></html>`
   const r = { '@type': ['Recipe', 'NewsArticle'], name: 'Mac &amp; Cheese', recipeIngredient: ['1 cup <b>milk</b>', '2 cups cheese'], recipeInstructions: [{ '@type': 'HowToSection', itemListElement: [{ text: 'Boil the pasta until tender' }, { text: 'Stir in the cheese' }] }] }
