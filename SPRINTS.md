@@ -1,0 +1,28 @@
+# Development sprints
+
+## Sprint 1 — Reliable recipe imports and repository hygiene (in progress)
+
+Goal: let users import recipes safely from the web while keeping the application easy to deploy.
+
+- [x] Reject non-HTML remote content before buffering, including binary responses.
+- [x] Refuse remote pages whose declared Content-Length exceeds the size limit.
+- [x] Add a basic regression check for the import guards.
+- [x] Refresh README with technology and live GitHub status badges.
+- [ ] Run the complete PostgreSQL-backed CI suite; merge only after checks pass.
+- [ ] Verify the full browser import → analyze → save workflow on a deployed installation.
+
+Acceptance: supported recipe pages can be imported; unsupported content fails cleanly; CI typecheck, build and database tests pass.
+
+## Sprint 2 — Functional recipe workflow (planned)
+
+- Test paste, upload, and URL import end to end, including failure states.
+- Save edited recipes and expose collections clearly.
+- Verify meal planning and shopping list workflows with two separate accounts.
+- Audit usage limits and premium feature gates.
+
+## Sprint 3 — SMB pilot readiness (planned)
+
+- Validate tenant/account isolation and permission boundaries.
+- Simplify onboarding and settings UI without disrupting existing data.
+- Add an accessible demonstration dataset and deployment checklist.
+- Gather real pilot feedback before assigning a commercial price.

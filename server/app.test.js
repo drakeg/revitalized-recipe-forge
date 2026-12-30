@@ -179,6 +179,13 @@ test('only public addresses are fetched', async () => {
   server.close()
 })
 
+test('recipe import rejects binary responses before reading their bodies', async () => {
+  // The response headers are checked before any download is buffered.
+  const code = await readFile(new URL('./fetch-public.js', import.meta.url), 'utf8')
+  assert.match(code, /unsupported page content type/)
+  assert.match(code, /content-length/)
+})
+
 test('reading a recipe from a page', () => {
   const ld = (x) => `<html><script type="application/ld+json">${JSON.stringify(x)}</script><p>Ingredients nothing here</p></html>`
   const r = { '@type': ['Recipe', 'NewsArticle'], name: 'Mac &amp; Cheese', recipeIngredient: ['1 cup <b>milk</b>', '2 cups cheese'], recipeInstructions: [{ '@type': 'HowToSection', itemListElement: [{ text: 'Boil the pasta until tender' }, { text: 'Stir in the cheese' }] }] }

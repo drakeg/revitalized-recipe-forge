@@ -49,6 +49,8 @@ export async function analyze({ user, body, ip }) {
     try {
       const page = await fetchPublic(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RecipeForge)', Accept: 'text/html' } })
       if (page.status !== 200) throw new Error(`status ${page.status}`)
+      const contentType = page.type.split(';')[0].trim().toLowerCase()
+      if (contentType && !['text/html', 'application/xhtml+xml'].includes(contentType)) throw new Error('unsupported page content type')
       extracted = text = extractRecipe(page.text)
     } catch (e) {
       console.error('recipe page:', e.message)
