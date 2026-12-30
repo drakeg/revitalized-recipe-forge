@@ -1,11 +1,11 @@
 
 import React, { useState, useEffect } from "react";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Gift, Plus, Heart } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface RecipeGift {
@@ -38,16 +38,8 @@ const RecipeGifts: React.FC<RecipeGiftsProps> = ({ session }) => {
 
   const fetchGifts = async () => {
     try {
-      const { data, error } = await supabase
-        .from('recipe_gifts')
-        .select(`
-          *,
-          giver_profile:profiles!recipe_gifts_giver_id_fkey(username, first_name, last_name),
-          recipient_profile:profiles!recipe_gifts_recipient_id_fkey(username, first_name, last_name),
-          recipe:recipes(title)
-        `)
-        .or(`giver_id.eq.${session?.user?.id},recipient_id.eq.${session?.user?.id}`)
-        .order('created_at', { ascending: false });
+      const { data, error } = await api
+        .rpc('my_gifts');
 
       if (error) throw error;
       setGifts(data || []);
@@ -65,7 +57,7 @@ const RecipeGifts: React.FC<RecipeGiftsProps> = ({ session }) => {
 
   const openGift = async (giftId: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('recipe_gifts')
         .update({ is_opened: true })
         .eq('id', giftId)

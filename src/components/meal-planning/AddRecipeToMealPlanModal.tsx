@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 import { Search } from "lucide-react";
 
@@ -68,7 +68,7 @@ const AddRecipeToMealPlanModal: React.FC<AddRecipeToMealPlanModalProps> = ({
 
   const fetchRecipes = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("recipes")
         .select("id, title, created_at")
         .order("created_at", { ascending: false });
@@ -108,7 +108,7 @@ const AddRecipeToMealPlanModal: React.FC<AddRecipeToMealPlanModalProps> = ({
 
     setLoading(true);
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("meal_plan_items")
         .insert([{
           meal_plan_id: mealPlanId,

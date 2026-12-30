@@ -1,12 +1,12 @@
 
 import React, { useState, useEffect } from "react";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, MessageCircle, ArrowRightLeft, Gift, User } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface UserProfile {
@@ -41,25 +41,15 @@ const UserDirectory: React.FC<UserDirectoryProps> = ({ session }) => {
 
   const fetchUsers = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from('profiles')
-        .select(`
-          *,
-          user_preferences(dietary_restrictions, cooking_skill_level, preferred_cuisines, cooking_time_preference, allergens),
-          recipes(count)
-        `)
+        .select('id, username, first_name, last_name, bio') // the database shows people only themselves, so this stays empty until there's an opt-in
         .neq('id', session?.user?.id)
         .limit(50);
 
       if (error) throw error;
 
-      const usersWithCount = data?.map(user => ({
-        ...user,
-        preferences: user.user_preferences?.[0] || null,
-        recipe_count: user.recipes?.length || 0
-      })) || [];
-
-      setUsers(usersWithCount);
+      setUsers(data || []);
     } catch (error: any) {
       console.error('Error fetching users:', error);
       toast({

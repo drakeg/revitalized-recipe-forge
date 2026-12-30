@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,7 +22,7 @@ const Exchange: React.FC<ExchangeProps> = ({ session }) => {
 
   useEffect(() => {
     if (!session) {
-      navigate('/auth');
+      navigate("/login");
       return;
     }
   }, [session, navigate]);

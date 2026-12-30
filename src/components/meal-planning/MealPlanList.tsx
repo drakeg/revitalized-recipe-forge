@@ -3,9 +3,9 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, Eye, Trash2 } from "lucide-react";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface MealPlan {
@@ -30,7 +30,7 @@ const MealPlanList: React.FC<MealPlanListProps> = ({ mealPlans, onRefresh }) => 
     if (!confirm("Are you sure you want to delete this meal plan?")) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("meal_plans")
         .delete()
         .eq("id", id);
@@ -66,8 +66,8 @@ const MealPlanList: React.FC<MealPlanListProps> = ({ mealPlans, onRefresh }) => 
               <p className="text-gray-600 text-sm">{plan.description}</p>
             )}
             <div className="text-sm text-emerald-600">
-              <p>Start: {format(new Date(plan.start_date), "MMM d, yyyy")}</p>
-              <p>End: {format(new Date(plan.end_date), "MMM d, yyyy")}</p>
+              <p>Start: {format(parseISO(plan.start_date), "MMM d, yyyy")}</p>
+              <p>End: {format(parseISO(plan.end_date), "MMM d, yyyy")}</p>
             </div>
             <div className="flex gap-2">
               <Button

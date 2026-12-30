@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useCallback } from "react";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@/lib/session";
+import { call } from "@/lib/server";
 import { toast } from "sonner";
 
 interface SubscriptionStatus {
@@ -14,39 +14,21 @@ export const useSubscriptionStatus = (session: Session | null) => {
   const [status, setStatus] = useState<SubscriptionStatus>({ subscribed: false });
   const [loading, setLoading] = useState(true);
 
-  const checkSubscription = useCallback(async () => {
+  const checkSubscription = useCallback(async (refresh = false) => {
     if (!session?.user) {
       setStatus({ subscribed: false });
       setLoading(false);
       return;
     }
-
-    try {
-      console.log("Checking subscription status...");
-      const { data, error } = await supabase.functions.invoke('check-subscription', {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (error) {
-        console.error("Error checking subscription:", error);
-        setStatus({ subscribed: false });
-      } else {
-        console.log("Subscription status:", data);
-        setStatus(data || { subscribed: false });
-      }
-    } catch (error) {
-      console.error("Exception checking subscription:", error);
-      setStatus({ subscribed: false });
-    } finally {
-      setLoading(false);
-    }
-  }, [session?.user]);
+    const { data, error } = await call("subscription", { refresh });
+    if (error) console.error("Error checking subscription:", error.message);
+    setStatus(data || { subscribed: false });
+    setLoading(false);
+  }, [session?.user?.id]);
 
   const refreshSubscription = useCallback(async () => {
     setLoading(true);
-    await checkSubscription();
+    await checkSubscription(true);
   }, [checkSubscription]);
 
   useEffect(() => {
@@ -71,7 +53,7 @@ export const useSubscriptionStatus = (session: Session | null) => {
       const newUrl = window.location.pathname;
       window.history.replaceState({}, document.title, newUrl);
     }
-  }, [refreshSubscription]);
+  }, [refreshSubscription, session?.user?.id]);
 
   return {
     ...status,

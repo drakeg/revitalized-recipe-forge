@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { X, Plus } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface Category {
@@ -40,7 +40,7 @@ const RecipeCategoryManager: React.FC<RecipeCategoryManagerProps> = ({
   const fetchData = async () => {
     try {
       // Fetch all categories
-      const { data: categoriesData, error: categoriesError } = await supabase
+      const { data: categoriesData, error: categoriesError } = await api
         .from("recipe_categories")
         .select("*")
         .order("name");
@@ -48,7 +48,7 @@ const RecipeCategoryManager: React.FC<RecipeCategoryManagerProps> = ({
       if (categoriesError) throw categoriesError;
 
       // Fetch assigned categories for this recipe
-      const { data: assignmentsData, error: assignmentsError } = await supabase
+      const { data: assignmentsData, error: assignmentsError } = await api
         .from("recipe_category_assignments")
         .select("category_id")
         .eq("recipe_id", recipeId);
@@ -74,7 +74,7 @@ const RecipeCategoryManager: React.FC<RecipeCategoryManagerProps> = ({
     try {
       if (isAssigned) {
         // Remove assignment
-        const { error } = await supabase
+        const { error } = await api
           .from("recipe_category_assignments")
           .delete()
           .eq("recipe_id", recipeId)
@@ -85,7 +85,7 @@ const RecipeCategoryManager: React.FC<RecipeCategoryManagerProps> = ({
         setAssignedCategories(prev => prev.filter(id => id !== categoryId));
       } else {
         // Add assignment
-        const { error } = await supabase
+        const { error } = await api
           .from("recipe_category_assignments")
           .insert([{ recipe_id: recipeId, category_id: categoryId }]);
 

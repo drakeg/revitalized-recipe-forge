@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@/lib/session";
+import { api } from "@/starter/client";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,7 +42,7 @@ const ShoppingListView: React.FC<ShoppingListViewProps> = ({ session }) => {
 
   useEffect(() => {
     if (!session?.user) {
-      navigate("/auth");
+      navigate("/login");
       return;
     }
     if (!id) {
@@ -55,7 +55,7 @@ const ShoppingListView: React.FC<ShoppingListViewProps> = ({ session }) => {
   const fetchShoppingListData = async () => {
     try {
       // Fetch shopping list details
-      const { data: listData, error: listError } = await supabase
+      const { data: listData, error: listError } = await api
         .from("shopping_lists")
         .select("*")
         .eq("id", id)
@@ -65,7 +65,7 @@ const ShoppingListView: React.FC<ShoppingListViewProps> = ({ session }) => {
       setShoppingList(listData);
 
       // Fetch shopping list items
-      const { data: itemsData, error: itemsError } = await supabase
+      const { data: itemsData, error: itemsError } = await api
         .from("shopping_list_items")
         .select("*")
         .eq("shopping_list_id", id)
@@ -87,7 +87,7 @@ const ShoppingListView: React.FC<ShoppingListViewProps> = ({ session }) => {
 
   const handleToggleItem = async (itemId: string, checked: boolean) => {
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("shopping_list_items")
         .update({ checked })
         .eq("id", itemId);
@@ -110,7 +110,7 @@ const ShoppingListView: React.FC<ShoppingListViewProps> = ({ session }) => {
     if (!newItem.trim()) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("shopping_list_items")
         .insert([{
           shopping_list_id: id!,
@@ -138,7 +138,7 @@ const ShoppingListView: React.FC<ShoppingListViewProps> = ({ session }) => {
 
   const handleDeleteItem = async (itemId: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("shopping_list_items")
         .delete()
         .eq("id", itemId);

@@ -1,13 +1,13 @@
 
 import React, { useState, useEffect } from "react";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Send, MessageCircle, Plus } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -53,16 +53,8 @@ const Messages: React.FC<MessagesProps> = ({ session }) => {
 
   const fetchMessages = async () => {
     try {
-      const { data, error } = await supabase
-        .from('private_messages')
-        .select(`
-          *,
-          sender_profile:profiles!private_messages_sender_id_fkey(username, first_name, last_name),
-          recipient_profile:profiles!private_messages_recipient_id_fkey(username, first_name, last_name),
-          recipe:recipes(title)
-        `)
-        .or(`sender_id.eq.${session?.user?.id},recipient_id.eq.${session?.user?.id}`)
-        .order('created_at', { ascending: false });
+      const { data, error } = await api
+        .rpc('my_messages');
 
       if (error) throw error;
       setMessages(data || []);
@@ -80,7 +72,7 @@ const Messages: React.FC<MessagesProps> = ({ session }) => {
 
   const markAsRead = async (messageId: string) => {
     try {
-      await supabase
+      await api
         .from('private_messages')
         .update({ is_read: true })
         .eq('id', messageId)
@@ -99,16 +91,11 @@ const Messages: React.FC<MessagesProps> = ({ session }) => {
 
     setSending(true);
     try {
-      // First, find the recipient by email
-      const { data: profiles, error: profileError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('username', newMessage.recipient_email.trim())
-        .limit(1);
+      const { data: found, error } = await api
+        .rpc('send_message', { p_to: newMessage.recipient_email, p_message: newMessage.message });
 
-      if (profileError) throw profileError;
-      
-      if (!profiles || profiles.length === 0) {
+      if (error) throw error;
+      if (!found) {
         toast({
           title: "Error",
           description: "User not found",
@@ -116,16 +103,6 @@ const Messages: React.FC<MessagesProps> = ({ session }) => {
         });
         return;
       }
-
-      const { error } = await supabase
-        .from('private_messages')
-        .insert({
-          sender_id: session.user.id,
-          recipient_id: profiles[0].id,
-          message: newMessage.message.trim(),
-        });
-
-      if (error) throw error;
 
       toast({
         title: "Success",
@@ -139,7 +116,7 @@ const Messages: React.FC<MessagesProps> = ({ session }) => {
       console.error('Error sending message:', error);
       toast({
         title: "Error",
-        description: "Failed to send message",
+        description: error.message || "Failed to send message",
         variant: "destructive",
       });
     } finally {
@@ -191,6 +168,7 @@ const Messages: React.FC<MessagesProps> = ({ session }) => {
                   rows={4}
                 />
               </div>
+              <p className="text-xs text-gray-500">They will see your username, or your email address if you haven't set one.</p>
               <Button 
                 onClick={sendMessage} 
                 disabled={sending || !newMessage.recipient_email.trim() || !newMessage.message.trim()}

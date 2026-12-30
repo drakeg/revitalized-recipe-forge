@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { secureSignOut } from "@/utils/authUtils";
+import { auth } from "@/starter/client";
 import { useRecipeUserStatus } from "@/hooks/useRecipeUserStatus";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import NavbarLogo from "./navbar/NavbarLogo";
 import AuthButtons from "./navbar/AuthButtons";
 import DesktopNavigation from "./navbar/DesktopNavigation";
@@ -26,26 +26,14 @@ const Navbar: React.FC<NavbarProps> = ({ loggedIn, userEmail, session: propSessi
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [modalFeature, setModalFeature] = useState({ name: "", description: "" });
 
-  // Debug: Log Navbar props and state
-  useEffect(() => {
-    console.log('Navbar - Debug:', {
-      loggedIn,
-      userEmail,
-      sessionExists: !!effectiveSession,
-      sessionUserId: effectiveSession?.user?.id,
-      isPaid,
-      loading,
-      timestamp: new Date().toISOString()
-    });
-  }, [loggedIn, userEmail, effectiveSession, isPaid, loading]);
-
   const handleLogout = async () => {
-    await secureSignOut();
+    await auth.signOut();
+    window.location.href = "/";
   };
 
   const handlePremiumFeatureClick = (feature: string) => {
     if (!loggedIn) {
-      navigate("/auth");
+      navigate("/login");
       return;
     }
     if (!isPaid) {
@@ -84,8 +72,8 @@ const Navbar: React.FC<NavbarProps> = ({ loggedIn, userEmail, session: propSessi
 
           {!loggedIn ? (
             <AuthButtons 
-              onLogin={() => navigate("/auth")}
-              onSignup={() => navigate("/auth?view=signup")}
+              onLogin={() => navigate("/login")}
+              onSignup={() => navigate("/signup")}
             />
           ) : (
             <>

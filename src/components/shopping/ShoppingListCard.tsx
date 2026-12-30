@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Eye, Trash2, CheckSquare, Square } from "lucide-react";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface ShoppingList {
@@ -38,7 +38,7 @@ const ShoppingListCard: React.FC<ShoppingListCardProps> = ({ shoppingList, onRef
 
   const fetchItems = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("shopping_list_items")
         .select("id, ingredient, checked")
         .eq("shopping_list_id", shoppingList.id)
@@ -57,7 +57,7 @@ const ShoppingListCard: React.FC<ShoppingListCardProps> = ({ shoppingList, onRef
     if (!confirm("Are you sure you want to delete this shopping list?")) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("shopping_lists")
         .delete()
         .eq("id", shoppingList.id);

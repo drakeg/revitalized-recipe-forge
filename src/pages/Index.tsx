@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import Navbar from "@/components/Navbar";
 import RecipeForm from "@/components/RecipeForm";
 import HowItWorks from "@/components/HowItWorks";

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import RecipeCard from "./RecipeCard";
 import RecipeFilters from "./RecipeFilters";
 import RecipeViewModal from "./RecipeViewModal";
@@ -62,7 +62,7 @@ const RecipeGrid: React.FC<RecipeGridProps> = ({
 
   const fetchCategories = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("recipe_categories")
         .select("*")
         .order("name");
@@ -76,22 +76,22 @@ const RecipeGrid: React.FC<RecipeGridProps> = ({
 
   const fetchRecipeCategories = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("recipe_category_assignments")
-        .select(`
-          recipe_id,
-          recipe_categories (id, name, color)
-        `)
+        .select("recipe_id, category_id")
         .in("recipe_id", recipes.map(r => r.id));
 
       if (error) throw error;
+      const all = await api.from("recipe_categories").select("*");
+      if (all.error) throw all.error;
+      const byId = new Map<string, Category>(all.data.map((c: Category) => [c.id, c]));
 
       const categoryMap: Record<string, Category[]> = {};
       data?.forEach((assignment: any) => {
         if (!categoryMap[assignment.recipe_id]) {
           categoryMap[assignment.recipe_id] = [];
         }
-        categoryMap[assignment.recipe_id].push(assignment.recipe_categories);
+        categoryMap[assignment.recipe_id].push(byId.get(assignment.category_id)!);
       });
 
       setRecipeCategories(categoryMap);
@@ -103,7 +103,7 @@ const RecipeGrid: React.FC<RecipeGridProps> = ({
   const fetchRecipeRatings = async () => {
     try {
       const ratingsPromises = recipes.map(async (recipe) => {
-        const { data, error } = await supabase
+        const { data, error } = await api
           .rpc("get_recipe_rating_stats", { recipe_id_param: recipe.id });
 
         if (error) throw error;

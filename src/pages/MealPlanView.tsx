@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@/lib/session";
+import { api } from "@/starter/client";
 import Navbar from "@/components/Navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -43,7 +43,7 @@ const MealPlanView: React.FC<MealPlanViewProps> = ({ session }) => {
 
   useEffect(() => {
     if (!session?.user) {
-      navigate("/auth");
+      navigate("/login");
       return;
     }
     if (!id) {
@@ -55,7 +55,7 @@ const MealPlanView: React.FC<MealPlanViewProps> = ({ session }) => {
 
   const fetchMealPlan = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("meal_plans")
         .select("*")
         .eq("id", id)

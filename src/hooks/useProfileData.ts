@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@/lib/session";
+import { api } from "@/starter/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
@@ -39,7 +39,7 @@ export const useProfileData = (session: Session | null) => {
 
   useEffect(() => {
     if (!session?.user) {
-      navigate("/auth");
+      navigate("/login");
       return;
     }
     fetchProfile();
@@ -49,7 +49,7 @@ export const useProfileData = (session: Session | null) => {
     if (!session?.user?.id) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("profiles")
         .select("*")
         .eq("id", session.user.id)
@@ -70,36 +70,6 @@ export const useProfileData = (session: Session | null) => {
           bio: data.bio || "",
           phone: data.phone || "",
         });
-      } else {
-        // Create a new profile if it doesn't exist
-        const newProfile = {
-          id: session.user.id,
-          username: session.user.email || "",
-          first_name: "",
-          last_name: "",
-          bio: "",
-          phone: "",
-          avatar_url: null,
-          is_paid: false,
-        };
-        
-        const { error: insertError } = await supabase
-          .from("profiles")
-          .insert([newProfile]);
-
-        if (insertError) {
-          console.error("Error creating profile:", insertError);
-          toast.error("Failed to create profile");
-        } else {
-          setProfile(newProfile);
-          setFormData({
-            username: newProfile.username,
-            first_name: newProfile.first_name,
-            last_name: newProfile.last_name,
-            bio: newProfile.bio,
-            phone: newProfile.phone,
-          });
-        }
       }
     } catch (error) {
       console.error("Error in fetchProfile:", error);
@@ -122,7 +92,7 @@ export const useProfileData = (session: Session | null) => {
 
     setSaving(true);
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("profiles")
         .update({
           username: formData.username || null,
@@ -135,7 +105,7 @@ export const useProfileData = (session: Session | null) => {
 
       if (error) {
         console.error("Error updating profile:", error);
-        toast.error("Failed to update profile");
+        toast.error(/unique|duplicate/i.test(error.message) ? "That username is taken" : "Failed to update profile");
       } else {
         toast.success("Profile updated successfully!");
         // Refresh the profile data

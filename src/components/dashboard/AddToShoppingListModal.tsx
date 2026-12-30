@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import { Plus } from "lucide-react";
 
 interface Recipe {
@@ -102,7 +102,7 @@ const AddToShoppingListModal: React.FC<AddToShoppingListModalProps> = ({
 
   const fetchShoppingLists = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("shopping_lists")
         .select("id, title")
         .order("created_at", { ascending: false });
@@ -156,7 +156,7 @@ const AddToShoppingListModal: React.FC<AddToShoppingListModalProps> = ({
     }
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("shopping_lists")
         .insert([{
           user_id: session!.user.id,
@@ -218,7 +218,7 @@ const AddToShoppingListModal: React.FC<AddToShoppingListModalProps> = ({
         recipe_id: recipe!.id
       }));
 
-      const { error } = await supabase
+      const { error } = await api
         .from("shopping_list_items")
         .insert(ingredientItems);
 
