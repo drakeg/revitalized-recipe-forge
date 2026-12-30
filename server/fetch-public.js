@@ -31,6 +31,20 @@ const once = (url, { signal, maxBytes, headers }) => new Promise((resolve, rejec
   if (net.isIP(host) && !isPublic(host)) { reject(new Error('not a public address')); return }
   const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, signal, headers, agent: false }, (res) => {
     if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.destroy(); resolve({ redirect: res.headers.location }); return }
+    // Refuse non-HTML responses before buffering them. Recipe imports must never
+    // turn binary or other remote content into a prompt.
+    const type = String(res.headers['content-type'] || '').split(';')[0].trim().toLowerCase()
+    if (type && type !== 'text/html' && type !== 'application/xhtml+xml') {
+      res.destroy()
+      reject(new Error('unsupported page content type'))
+      return
+    }
+    const declaredSize = Number(res.headers['content-length'])
+    if (Number.isFinite(declaredSize) && declaredSize > maxBytes) {
+      res.destroy()
+      reject(new Error('page too large'))
+      return
+    }
     let size = 0
     const chunks = []
     res.on('data', (c) => { size += c.length; if (size > maxBytes) res.destroy(new Error('page too large')); else chunks.push(c) })
