@@ -8,7 +8,8 @@ Goal: let users import recipes safely from the web while keeping the application
 - [x] Refuse remote pages whose declared Content-Length exceeds the size limit.
 - [x] Add a basic regression check for the import guards.
 - [x] Refresh README with technology and live GitHub status badges.
-- [ ] Run the complete PostgreSQL-backed CI suite; merge only after checks pass.
+- [x] Run complete PostgreSQL-backed CI on main after Sprint 1 merge.
+- [ ] Verify the coordinated Vite 8 / React Router 7 security upgrade and resolve overlapping PRs.
 - [ ] Verify the full browser import → analyze → save workflow on a deployed installation.
 
 Acceptance: supported recipe pages can be imported; unsupported content fails cleanly; CI typecheck, build and database tests pass.

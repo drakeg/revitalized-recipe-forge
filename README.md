@@ -1,6 +1,6 @@
 # Recipe Forge
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](package.json) [![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](package.json) [![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](package.json) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-4169E1?logo=postgresql&logoColor=white)](README.md)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](package.json) [![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](package.json) [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](package.json) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-4169E1?logo=postgresql&logoColor=white)](README.md)
 [![CI](https://github.com/drakeg/revitalized-recipe-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/revitalized-recipe-forge/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/drakeg/revitalized-recipe-forge)](LICENSE) [![Release](https://img.shields.io/github/v/release/drakeg/revitalized-recipe-forge?display_name=tag)](https://github.com/drakeg/revitalized-recipe-forge/releases) [![Issues](https://img.shields.io/github/issues/drakeg/revitalized-recipe-forge)](https://github.com/drakeg/revitalized-recipe-forge/issues) [![PRs](https://img.shields.io/github/issues-pr/drakeg/revitalized-recipe-forge)](https://github.com/drakeg/revitalized-recipe-forge/pulls)
 
 Paste a recipe, upload it or give its web address, and get a healthier version. Signed-in people can save recipes, plan meals, build shopping lists and message each other. React, TypeScript and Vite, with a small server and any PostgreSQL 15+.
@@ -18,7 +18,7 @@ The tables are created on the first request. Open `/setup` to create the admin a
 ## Host it
 
 - **Vercel (free plan works):** import the repo, add `DATABASE_URL` (a free [Neon](https://neon.tech) database works), deploy, then open `/setup` **straight away**. Whoever gets there first is the admin.
-- **Any machine with Node 22+:** `npm ci && npm run build && DATABASE_URL=… npm start`.
+- **Any machine with Node 22.12 or later:** `npm ci && npm run build && DATABASE_URL=… npm start`.
 
 Lovable's preview and Publish button serve only the pages, not `/api`, so sign-in and saving don't work there.
 
