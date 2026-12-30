@@ -1,11 +1,11 @@
 
 import React, { useState, useEffect } from "react";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock, CheckCircle, XCircle, Plus } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface SwapRequest {
@@ -40,17 +40,8 @@ const SwapRequests: React.FC<SwapRequestsProps> = ({ session }) => {
 
   const fetchSwapRequests = async () => {
     try {
-      const { data, error } = await supabase
-        .from('recipe_swap_requests')
-        .select(`
-          *,
-          requester_profile:profiles!recipe_swap_requests_requester_id_fkey(username, first_name, last_name),
-          target_profile:profiles!recipe_swap_requests_target_user_id_fkey(username, first_name, last_name),
-          offered_recipe:recipes!recipe_swap_requests_offered_recipe_id_fkey(title),
-          requested_recipe:recipes!recipe_swap_requests_requested_recipe_id_fkey(title)
-        `)
-        .or(`requester_id.eq.${session?.user?.id},target_user_id.eq.${session?.user?.id}`)
-        .order('created_at', { ascending: false });
+      const { data, error } = await api
+        .rpc('my_swaps');
 
       if (error) throw error;
       setSwapRequests(data || []);
@@ -68,7 +59,7 @@ const SwapRequests: React.FC<SwapRequestsProps> = ({ session }) => {
 
   const updateRequestStatus = async (requestId: string, status: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('recipe_swap_requests')
         .update({ status, updated_at: new Date().toISOString() })
         .eq('id', requestId);

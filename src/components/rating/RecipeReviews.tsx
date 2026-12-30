@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import StarRating from "./StarRating";
 import ReviewCard from "./ReviewCard";
 import ReviewForm from "./ReviewForm";
@@ -47,18 +47,17 @@ const RecipeReviews: React.FC<RecipeReviewsProps> = ({ recipeId, session }) => {
 
   const fetchReviews = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("recipe_ratings")
-        .select(`
-          *,
-          profiles (first_name, last_name, username)
-        `)
+        .select("*")
         .eq("recipe_id", recipeId)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
 
-      const reviewsData = data || [];
+      // Recipes are private, so any review here is your own.
+      const me = data.length ? await api.from("profiles").select("first_name, last_name, username").eq("id", session?.user?.id).maybeSingle() : null;
+      const reviewsData: Review[] = data.map((r: any) => ({ ...r, profiles: me?.data ?? null }));
       setReviews(reviewsData);
 
       // Find current user's review
@@ -82,7 +81,7 @@ const RecipeReviews: React.FC<RecipeReviewsProps> = ({ recipeId, session }) => {
 
   const fetchRatingStats = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .rpc("get_recipe_rating_stats", { recipe_id_param: recipeId });
 
       if (error) throw error;
@@ -118,7 +117,7 @@ const RecipeReviews: React.FC<RecipeReviewsProps> = ({ recipeId, session }) => {
 
       if (editingReview) {
         // Update existing review
-        const { error } = await supabase
+        const { error } = await api
           .from("recipe_ratings")
           .update({
             rating: newRating,
@@ -135,7 +134,7 @@ const RecipeReviews: React.FC<RecipeReviewsProps> = ({ recipeId, session }) => {
         });
       } else {
         // Create new review
-        const { error } = await supabase
+        const { error } = await api
           .from("recipe_ratings")
           .insert(reviewData);
 
@@ -170,7 +169,7 @@ const RecipeReviews: React.FC<RecipeReviewsProps> = ({ recipeId, session }) => {
 
   const handleDeleteReview = async (reviewId: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("recipe_ratings")
         .delete()
         .eq("id", reviewId);

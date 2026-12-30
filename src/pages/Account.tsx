@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Crown, Settings, LayoutDashboard } from "lucide-react";
 import { useNavigate } from "react-router-dom";

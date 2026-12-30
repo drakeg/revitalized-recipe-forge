@@ -1,6 +1,8 @@
 
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
+import { call } from "@/lib/server";
+import { readRecipeFile } from "@/lib/recipeFile";
 import { toast } from "@/hooks/use-toast";
 
 export const useRecipeForm = (session?: any, onSubmit?: (data: { title: string; text: string; file: File | null; url: string }) => void) => {
@@ -14,29 +16,6 @@ export const useRecipeForm = (session?: any, onSubmit?: (data: { title: string; 
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
-  const [currentFileUrl, setCurrentFileUrl] = useState<string | null>(null);
-
-  const uploadFile = async (file: File): Promise<string | null> => {
-    // Create a temporary file upload with timestamp for uniqueness
-    const timestamp = Date.now();
-    const fileExt = file.name.split('.').pop();
-    const fileName = `temp/${timestamp}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-
-    const { data, error } = await supabase.storage
-      .from('recipe-files')
-      .upload(fileName, file);
-
-    if (error) {
-      console.error('File upload error:', error);
-      throw new Error(`Failed to upload file: ${error.message}`);
-    }
-
-    const { data: urlData } = supabase.storage
-      .from('recipe-files')
-      .getPublicUrl(fileName);
-
-    return urlData.publicUrl;
-  };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,85 +24,32 @@ export const useRecipeForm = (session?: any, onSubmit?: (data: { title: string; 
     setAnalysis(null);
 
     try {
-      let fileUrl: string | null = null;
-      let textToAnalyze = recipeText;
+      const textToAnalyze = recipeText || (file ? await readRecipeFile(file) : "");
 
-      if (file) {
-        fileUrl = await uploadFile(file);
-        setCurrentFileUrl(fileUrl);
-        console.log("File uploaded successfully for analysis:", fileUrl);
-      }
-
-      if (textToAnalyze || fileUrl || url) {
-        // Get current session if it exists
-        const { data: { session: currentSession } } = await supabase.auth.getSession();
-        
-        const headers: Record<string, string> = {
-          "Content-Type": "application/json"
-        };
-
-        // Add auth header if user is logged in, but don't require it
-        if (currentSession?.access_token) {
-          headers["Authorization"] = `Bearer ${currentSession.access_token}`;
-        }
-
-        // Add a flag to indicate this is an anonymous request
-        const requestBody: any = { 
-          title, 
-          text: textToAnalyze,
-          fileUrl: fileUrl,
-          url: url,
-          isAnonymous: !currentSession?.user?.id
-        };
-
-        console.log("Sending recipe analysis request:", { 
-          hasSession: !!currentSession?.user?.id,
-          isAnonymous: !currentSession?.user?.id,
-          hasFile: !!fileUrl,
-          hasText: !!textToAnalyze,
-          hasUrl: !!url
-        });
-
-        const response = await fetch(
-          "https://xvtfkjjvzjjwpgrwteem.functions.supabase.co/analyze-recipe",
-          {
-            method: "POST",
-            headers,
-            body: JSON.stringify(requestBody),
-          }
-        );
-        
-        const resJson = await response.json();
-        console.log("Recipe analysis response:", { status: response.status, resJson });
-        
-        if (!response.ok || resJson.error) {
-          if (resJson.suggestion === "copy_paste" || resJson.suggestion === "shorten_text") {
-            setError(
-              <div className="space-y-2">
-                <div>{resJson.error}</div>
-                <div className="text-xs text-muted-foreground">
-                  💡 <strong>Tip:</strong> Try copying just the recipe ingredients and instructions from your file and pasting them in the text area above.
-                </div>
+      if (textToAnalyze || url) {
+        const { data, error: failed } = await call("analyze", { title, text: textToAnalyze, url });
+        if (failed?.code === "too_long" || failed?.code === "too_big") {
+          setError(
+            <div className="space-y-2">
+              <div>{failed.message}</div>
+              <div className="text-xs text-muted-foreground">
+                💡 <strong>Tip:</strong> Try copying just the recipe ingredients and instructions from your file and pasting them in the text area above.
               </div>
-            );
-          } else {
-            setError(resJson.error || "Failed to analyze recipe.");
-          }
-          setAnalysis(null);
+            </div>
+          );
+        } else if (failed) {
+          setError(failed.message);
         } else {
-          setAnalysis(resJson.result);
+          setAnalysis(data.result);
           setSubmitted(true);
-          
-          if (resJson.extractedText) {
-            setRecipeText(resJson.extractedText);
-          }
+          setRecipeText(data.extractedText || textToAnalyze);
         }
       } else {
         setError("Please provide recipe text, upload a file, or enter a recipe URL to analyze.");
       }
       
       setIsSubmitting(false);
-      if (onSubmit) onSubmit({ title, text: textToAnalyze, file, url });
+      if (onSubmit) onSubmit({ title, text: recipeText, file, url });
     } catch (err: any) {
       console.error("Error in handleFormSubmit:", err);
       setIsSubmitting(false);
@@ -141,7 +67,6 @@ export const useRecipeForm = (session?: any, onSubmit?: (data: { title: string; 
     setFile(null);
     setUrl("");
     setSaveSuccess(null);
-    setCurrentFileUrl(null);
   };
 
   const saveRecipe = async () => {
@@ -172,12 +97,10 @@ export const useRecipeForm = (session?: any, onSubmit?: (data: { title: string; 
         title,
         original_text: recipeText,
         analysis,
-        // Don't save temporary file URLs to database
-        file_url: null,
-        source_url: url,
+        source_url: url || null,
       };
 
-      const { data, error: dbError } = await supabase
+      const { data, error: dbError } = await api
         .from("recipes")
         .insert([insertData])
         .select();

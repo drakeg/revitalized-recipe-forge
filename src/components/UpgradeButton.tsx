@@ -2,8 +2,7 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Crown, Sparkles, Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { openBilling } from "@/lib/premium";
 
 interface UpgradeButtonProps {
   size?: "sm" | "default" | "lg";
@@ -22,43 +21,8 @@ const UpgradeButton: React.FC<UpgradeButtonProps> = ({
 
   const handleUpgrade = async () => {
     setIsUpgrading(true);
-    try {
-      console.log("Starting checkout process...");
-      
-      // Get current session (may be null for guests)
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-      };
-      
-      // Include auth header if user is logged in
-      if (session?.access_token) {
-        headers['Authorization'] = `Bearer ${session.access_token}`;
-      }
-      
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
-        headers,
-      });
-
-      if (error) {
-        console.error("Checkout error:", error);
-        toast.error("Failed to start checkout process. Please try again.");
-        return;
-      }
-
-      if (data?.url) {
-        console.log("Redirecting to checkout:", data.url);
-        window.open(data.url, '_blank');
-      } else {
-        toast.error("No checkout URL received. Please try again.");
-      }
-    } catch (error) {
-      console.error("Error creating checkout session:", error);
-      toast.error("An unexpected error occurred. Please try again.");
-    } finally {
-      setIsUpgrading(false);
-    }
+    await openBilling("checkout");
+    setIsUpgrading(false);
   };
 
   return (

@@ -1,8 +1,9 @@
+import { parseISO } from "date-fns";
 
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@/lib/session";
+import { api } from "@/starter/client";
 import Navbar from "@/components/Navbar";
 import RecipeGrid from "@/components/dashboard/RecipeGrid";
 import DashboardStats from "@/components/dashboard/DashboardStats";
@@ -63,16 +64,16 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
 
   useEffect(() => {
     if (!session?.user) {
-      navigate("/auth");
+      navigate("/login");
       return;
     }
     fetchData();
-  }, [session, navigate]);
+  }, [session, navigate, isPaid]);
 
   const fetchData = async () => {
     try {
       // Fetch recipes
-      const { data: recipesData, error: recipesError } = await supabase
+      const { data: recipesData, error: recipesError } = await api
         .from("recipes")
         .select("id, title, analysis, created_at, updated_at")
         .order("created_at", { ascending: false });
@@ -82,7 +83,7 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
 
       // Fetch meal plans if user is paid
       if (isPaid) {
-        const { data: mealPlansData, error: mealPlansError } = await supabase
+        const { data: mealPlansData, error: mealPlansError } = await api
           .from("meal_plans")
           .select("*")
           .eq("user_id", session?.user?.id)
@@ -93,7 +94,7 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
         setMealPlans(mealPlansData || []);
 
         // Fetch shopping lists if user is paid
-        const { data: shoppingListsData, error: shoppingListsError } = await supabase
+        const { data: shoppingListsData, error: shoppingListsError } = await api
           .from("shopping_lists")
           .select("*")
           .eq("user_id", session?.user?.id)
@@ -120,7 +121,7 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
 
   const handleDeleteRecipe = async (recipeId: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("recipes")
         .delete()
         .eq("id", recipeId);
@@ -197,7 +198,7 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
                         <div key={plan.id} className="p-3 border border-emerald-200 rounded-lg">
                           <h4 className="font-medium text-emerald-800">{plan.title}</h4>
                           <p className="text-sm text-emerald-600">
-                            {new Date(plan.start_date).toLocaleDateString()} - {new Date(plan.end_date).toLocaleDateString()}
+                            {parseISO(plan.start_date).toLocaleDateString()} - {parseISO(plan.end_date).toLocaleDateString()}
                           </p>
                         </div>
                       ))}

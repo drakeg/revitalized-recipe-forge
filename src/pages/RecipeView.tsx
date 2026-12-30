@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Share2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { parseRecipeMarkdown } from "@/lib/parseRecipeMarkdown";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import RecipeReviews from "@/components/rating/RecipeReviews";
@@ -36,7 +36,7 @@ const RecipeView: React.FC = () => {
 
   const fetchRecipe = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("recipes")
         .select("*")
         .eq("id", id)
@@ -61,7 +61,7 @@ const RecipeView: React.FC = () => {
     if (!id) return;
     
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .rpc("get_recipe_rating_stats", { recipe_id_param: id });
 
       if (error) throw error;

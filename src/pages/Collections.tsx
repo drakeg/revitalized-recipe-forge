@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Plus, Users, Globe, Lock } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -51,7 +51,7 @@ const Collections: React.FC<CollectionsProps> = ({ session }) => {
 
   useEffect(() => {
     if (!session) {
-      navigate('/auth');
+      navigate("/login");
       return;
     }
     fetchCollections();
@@ -59,21 +59,20 @@ const Collections: React.FC<CollectionsProps> = ({ session }) => {
 
   const fetchCollections = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from('recipe_collections')
-        .select(`
-          *,
-          recipe_collection_items(count)
-        `)
+        .select("*")
         .eq('user_id', session?.user?.id)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
 
-      const collectionsWithCount = data?.map(collection => ({
+      const items = data.length ? await api.from('recipe_collection_items').select('collection_id').in('collection_id', data.map((c: Collection) => c.id)) : { data: [], error: null };
+      if (items.error) throw items.error;
+      const collectionsWithCount = data.map((collection: Collection) => ({
         ...collection,
-        recipe_count: collection.recipe_collection_items?.length || 0
-      })) || [];
+        recipe_count: items.data.filter((i: any) => i.collection_id === collection.id).length,
+      }));
 
       setCollections(collectionsWithCount);
     } catch (error: any) {
@@ -93,7 +92,7 @@ const Collections: React.FC<CollectionsProps> = ({ session }) => {
 
     setCreating(true);
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('recipe_collections')
         .insert({
           user_id: session.user.id,

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@/lib/session";
+import { api } from "@/starter/client";
+import { withRecipes } from "@/lib/recipes";
 import { useToast } from "@/hooks/use-toast";
 
 interface MealPlan {
@@ -81,17 +82,15 @@ export const useMealPlanActions = (
   const handleGenerateShoppingList = async () => {
     try {
       // Get all meal plan items for this plan
-      const { data: mealPlanItems, error: itemsError } = await supabase
+      const { data: items, error: itemsError } = await api
         .from("meal_plan_items")
-        .select(`
-          *,
-          recipes!inner(*)
-        `)
+        .select("*")
         .eq("meal_plan_id", mealPlanId);
 
       if (itemsError) throw itemsError;
 
-      if (!mealPlanItems || mealPlanItems.length === 0) {
+      const mealPlanItems = await withRecipes(items);
+      if (mealPlanItems.length === 0) {
         toast({
           title: "No recipes",
           description: "Add some recipes to your meal plan first!",
@@ -101,7 +100,7 @@ export const useMealPlanActions = (
       }
 
       // Create shopping list
-      const { data: shoppingList, error: listError } = await supabase
+      const { data: shoppingList, error: listError } = await api
         .from("shopping_lists")
         .insert([{
           user_id: session!.user.id,
@@ -156,7 +155,7 @@ export const useMealPlanActions = (
       });
 
       if (ingredients.length > 0) {
-        const { error: itemsError } = await supabase
+        const { error: itemsError } = await api
           .from("shopping_list_items")
           .insert(ingredients);
 

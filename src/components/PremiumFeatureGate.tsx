@@ -3,8 +3,7 @@ import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Crown, Sparkles, X, Loader2, Check } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { openBilling } from "@/lib/premium";
 
 interface PremiumFeatureGateProps {
   featureName: string;
@@ -25,33 +24,8 @@ const PremiumFeatureGate: React.FC<PremiumFeatureGateProps> = ({
 
   const handleUpgrade = async () => {
     setIsUpgrading(true);
-    try {
-      console.log("Starting checkout process...");
-      
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (error) {
-        console.error("Checkout error:", error);
-        toast.error("Failed to start checkout process. Please try again.");
-        return;
-      }
-
-      if (data?.url) {
-        console.log("Redirecting to checkout:", data.url);
-        window.open(data.url, '_blank');
-      } else {
-        toast.error("No checkout URL received. Please try again.");
-      }
-    } catch (error) {
-      console.error("Error creating checkout session:", error);
-      toast.error("An unexpected error occurred. Please try again.");
-    } finally {
-      setIsUpgrading(false);
-    }
+    await openBilling("checkout");
+    setIsUpgrading(false);
   };
 
   const content = (

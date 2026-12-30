@@ -1,6 +1,6 @@
 
 import React from "react";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Calendar, Plus, ArrowLeft, ShoppingCart } from "lucide-react";
 
@@ -47,7 +47,7 @@ const MealPlanHeader: React.FC<MealPlanHeaderProps> = ({
             <p className="text-emerald-600 mb-2">{mealPlan.description}</p>
           )}
           <p className="text-emerald-700">
-            {format(new Date(mealPlan.start_date), "MMM d, yyyy")} - {format(new Date(mealPlan.end_date), "MMM d, yyyy")}
+            {format(parseISO(mealPlan.start_date), "MMM d, yyyy")} - {format(parseISO(mealPlan.end_date), "MMM d, yyyy")}
           </p>
         </div>
         

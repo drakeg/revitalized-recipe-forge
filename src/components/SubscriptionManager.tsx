@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Crown, Settings, Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { openBilling } from "@/lib/premium";
 import { toast } from "sonner";
 
 interface SubscriptionManagerProps {
@@ -18,34 +18,8 @@ const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
 
   const handleManageSubscription = async () => {
     setIsLoading(true);
-    try {
-      console.log("Opening customer portal...");
-      
-      const { data, error } = await supabase.functions.invoke('customer-portal', {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (error) {
-        console.error("Customer portal error:", error);
-        toast.error("Failed to open subscription management. Please try again.");
-        return;
-      }
-
-      if (data?.url) {
-        console.log("Redirecting to customer portal:", data.url);
-        // Open customer portal in a new tab
-        window.open(data.url, '_blank');
-      } else {
-        toast.error("No portal URL received. Please try again.");
-      }
-    } catch (error) {
-      console.error("Error opening customer portal:", error);
-      toast.error("An unexpected error occurred. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
+    await openBilling("portal");
+    setIsLoading(false);
   };
 
   const handleRefreshStatus = () => {

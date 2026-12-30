@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@/lib/session";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 import { useSubscriptionStatus } from "@/hooks/useSubscriptionStatus";
 import Navbar from "@/components/Navbar";
@@ -36,7 +36,7 @@ const MealPlanning: React.FC<MealPlanningProps> = ({ session }) => {
 
   useEffect(() => {
     if (!session) {
-      navigate("/auth");
+      navigate("/login");
       return;
     }
 
@@ -54,7 +54,7 @@ const MealPlanning: React.FC<MealPlanningProps> = ({ session }) => {
     if (!session?.user?.id) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("meal_plans")
         .select("*")
         .eq("user_id", session.user.id)
@@ -82,7 +82,7 @@ const MealPlanning: React.FC<MealPlanningProps> = ({ session }) => {
     if (!session?.user?.id) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("meal_plans")
         .insert([
           {

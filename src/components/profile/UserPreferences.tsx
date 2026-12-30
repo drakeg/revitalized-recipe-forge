@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Session } from "@supabase/supabase-js";
+import type { Session } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import PreferenceSection from "./preferences/PreferenceSection";
 import SkillLevelSelect from "./preferences/SkillLevelSelect";

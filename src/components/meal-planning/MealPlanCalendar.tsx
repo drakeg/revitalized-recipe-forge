@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/starter/client";
+import { withRecipes } from "@/lib/recipes";
 import { useToast } from "@/hooks/use-toast";
 import { format, eachDayOfInterval, parseISO } from "date-fns";
 import { Trash2, Eye, Plus } from "lucide-react";
@@ -57,17 +58,14 @@ const MealPlanCalendar: React.FC<MealPlanCalendarProps> = ({
   const fetchMealPlanItems = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("meal_plan_items")
-        .select(`
-          *,
-          recipes!inner(*)
-        `)
+        .select("*")
         .eq("meal_plan_id", mealPlanId)
         .order("meal_date", { ascending: true });
 
       if (error) throw error;
-      setMealPlanItems(data || []);
+      setMealPlanItems(await withRecipes<any>(data));
     } catch (error: any) {
       console.error("Error fetching meal plan items:", error);
       toast({
@@ -84,7 +82,7 @@ const MealPlanCalendar: React.FC<MealPlanCalendarProps> = ({
     if (!confirm("Are you sure you want to remove this recipe from your meal plan?")) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("meal_plan_items")
         .delete()
         .eq("id", itemId);

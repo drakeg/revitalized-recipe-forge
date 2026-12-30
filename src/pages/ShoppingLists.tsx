@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@/lib/session";
+import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 import { useSubscriptionStatus } from "@/hooks/useSubscriptionStatus";
 import Navbar from "@/components/Navbar";
@@ -32,7 +32,7 @@ const ShoppingLists: React.FC<ShoppingListsProps> = ({ session }) => {
 
   useEffect(() => {
     if (!session) {
-      navigate("/auth");
+      navigate("/login");
       return;
     }
 
@@ -50,7 +50,7 @@ const ShoppingLists: React.FC<ShoppingListsProps> = ({ session }) => {
     if (!session?.user?.id) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("shopping_lists")
         .select("*")
         .eq("user_id", session.user.id)
@@ -73,7 +73,7 @@ const ShoppingLists: React.FC<ShoppingListsProps> = ({ session }) => {
     if (!session?.user?.id) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from("shopping_lists")
         .insert([
           {

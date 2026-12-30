@@ -1,76 +1,55 @@
-# Welcome to your Lovable project
+# Recipe Forge
 
-[![License](https://img.shields.io/github/license/drakeg/revitalized-recipe-forge)](https://github.com/drakeg/revitalized-recipe-forge/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/drakeg/revitalized-recipe-forge)](https://github.com/drakeg/revitalized-recipe-forge/blob/main/LICENSE) [![CI](https://github.com/drakeg/revitalized-recipe-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/revitalized-recipe-forge/actions/workflows/ci.yml)
 
+Paste a recipe, upload it or give its web address, and get a healthier version. Signed-in people can save recipes, plan meals, build shopping lists and message each other. React, TypeScript and Vite, with a small server and any PostgreSQL 15+.
 
-## Project info
+## Run it
 
-**URL**: https://lovable.dev/projects/929917f4-7496-4ec0-80aa-b77c38e457ca
-
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/929917f4-7496-4ec0-80aa-b77c38e457ca) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+npm ci
+cp .env.example .env.local   # point DATABASE_URL at an empty database
+npm run dev                  # site and API on http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+The tables are created on the first request. Open `/setup` to create the admin account.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Host it
 
-**Use GitHub Codespaces**
+- **Vercel (free plan works):** import the repo, add `DATABASE_URL` (a free [Neon](https://neon.tech) database works), deploy, then open `/setup` **straight away**. Whoever gets there first is the admin.
+- **Any machine with Node 22+:** `npm ci && npm run build && DATABASE_URL=… npm start`.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Lovable's preview and Publish button serve only the pages, not `/api`, so sign-in and saving don't work there.
 
-## What technologies are used for this project?
+Two features need a key, and say so politely without one. `.env.example` lists every setting.
 
-This project is built with:
+- `DEEPSEEK_API_KEY` analyzes recipes. Each person has a daily limit, and `ANALYZE_DAILY_LIMIT` caps the whole site.
+- `STRIPE_SECRET_KEY` sells Premium at $9.99 a month. Turn on the customer portal in Stripe's settings so people can cancel.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Admins have Premium. To give it to someone else for free, run this in the database:
 
-## How can I deploy this project?
+```sql
+insert into subscribers (user_id, email, subscribed, subscription_tier)
+select id, email, true, 'Premium' from profiles where email = 'someone@example.com'
+on conflict (user_id) do update set subscribed = true, subscription_tier = 'Premium';
+```
 
-Simply open [Lovable](https://lovable.dev/projects/929917f4-7496-4ec0-80aa-b77c38e457ca) and click on Share -> Publish.
+## Accounts
 
-## Can I connect a custom domain to my Lovable project?
+Sign-in is this app's own code, from [madmallard-auth-starter](https://github.com/drakeg/madmallard-auth-starter): scrypt passwords, HttpOnly cookie sessions, attempt limits, and an admin area at `/admin`. No login company is involved. Set `SMTP_URL`, `MAIL_FROM` and `APP_URL` to confirm addresses and email password resets. Without them, make a one-time link:
 
-Yes, you can!
+```bash
+DATABASE_URL=… npm run reset-link -- someone@example.com https://your-site.example
+```
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+New tables go in a new file in `db/migrations/` and in `server.config.js`. `server/app.js` has this app's own routes.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+### If you have an old Supabase database
+
+Accounts, passwords, recipes and subscriptions can move over in place. Back it up first (`pg_dump`), set `DATABASE_URL` to its *Transaction pooler* address plus `?sslmode=no-verify` and `CONVERT_SUPABASE_AUTH=yes`, then open `/api/health` once. It finishes completely or changes nothing. Remove `CONVERT_SUPABASE_AUTH` afterwards.
+
+## Test
+
+```bash
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost/scratch npm test   # wipes that database
+```

@@ -56,7 +56,7 @@ const UpgradeBanner: React.FC<UpgradeBannerProps> = ({ isLoggedIn, isPaid }) => 
               <div className="text-center">
                 <p className="text-emerald-600 text-sm">
                   You can subscribe now and create an account during checkout,<br />
-                  or <a href="/auth" className="underline font-medium">sign up first</a> for a personalized experience.
+                  or <a href="/signup" className="underline font-medium">sign up first</a> for a personalized experience.
                 </p>
               </div>
             )}
