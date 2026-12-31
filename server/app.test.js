@@ -76,6 +76,22 @@ async function checkRules(amy, a, bob, b) {
     assert.equal((await browser()('db', { table, op: 'select' })).status, 403)
   }
 
+  // Saved recipe edits and collection membership operations preserve tenant isolation.
+  const recipeFilter = [['eq', 'id', recipe.id]]
+  const edits = { title: 'Edited Pie', analysis: 'Ingredients:\n- 2 cups flour\nInstructions:\nMix.', updated_at: '2027-01-02T00:00:00Z' }
+  assert.deepEqual((await bob('db', { table: 'recipes', op: 'update', values: edits, filters: recipeFilter, select: 'id' })).data, [])
+  const edit = await amy('db', { table: 'recipes', op: 'update', values: edits, filters: recipeFilter, select: 'title,analysis,original_text' })
+  assert.equal(edit.status, 200)
+  assert.deepEqual(edit.data[0], { title: edits.title, analysis: edits.analysis, original_text: 'x' })
+  assert.deepEqual((await amy('db', { table: 'recipes', op: 'select', filters: recipeFilter, select: 'title' })).data, [{ title: edits.title }])
+  const membership = (await amy('db', { table: 'recipe_collection_items', op: 'select', filters: [['eq', 'collection_id', box.id]] })).data[0]
+  assert.ok(membership.id)
+  const membershipFilter = [['eq', 'id', membership.id], ['eq', 'collection_id', box.id]]
+  assert.deepEqual((await bob('db', { table: 'recipe_collection_items', op: 'delete', filters: membershipFilter, select: 'id' })).data, [])
+  assert.equal((await amy('db', { table: 'recipe_collection_items', op: 'delete', filters: membershipFilter, select: 'id' })).data.length, 1)
+  assert.equal((await amy('db', { table: 'recipes', op: 'select', filters: recipeFilter })).data.length, 1, 'removing a collection entry never deletes its recipe')
+  await add(amy, 'recipe_collection_items', { collection_id: box.id, recipe_id: recipe.id, added_by: a })
+
   // Generating a list is atomic, tied to the caller's plan, and supports multiple items.
   const generate = (who, items) => who('rpc/generate_shopping_list', { plan_id: plan.id, payload: { items } })
   const goodItem = { recipe_id: recipe.id, ingredient: 'flour', quantity: '2', unit: 'cups' }

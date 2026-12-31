@@ -10,6 +10,7 @@ import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
 import type { Session } from "@/lib/session";
 import { Plus } from "lucide-react";
+import { parseShoppingIngredients } from "@/lib/shoppingIngredients";
 
 interface Recipe {
   id: string;
@@ -36,46 +37,6 @@ interface AddToShoppingListModalProps {
   session: Session | null;
 }
 
-// Helper function to parse ingredient strings into quantity, unit, and ingredient
-const parseIngredient = (ingredientText: string): ParsedIngredient => {
-  // Remove only non-measurement bullet points (•, *, -, but NOT numbers or fractions)
-  const cleaned = ingredientText.replace(/^[-•*]\s*/, '').trim();
-  
-  // Regular expression to match quantity (including fractions), unit, and ingredient
-  // Matches patterns like: "2 cups flour", "1/2 tsp salt", "3 large eggs", "200g butter"
-  const match = cleaned.match(/^(\d+(?:\/\d+)?(?:\.\d+)?)\s*([a-zA-Z]*)\s+(.+)$/);
-  
-  if (match) {
-    const [, quantity, unit, ingredient] = match;
-    return {
-      original: ingredientText,
-      quantity: quantity.trim(),
-      unit: unit.trim() || null,
-      ingredient: ingredient.trim()
-    };
-  }
-  
-  // Try to match just quantity and ingredient (no unit)
-  const quantityMatch = cleaned.match(/^(\d+(?:\/\d+)?(?:\.\d+)?)\s+(.+)$/);
-  if (quantityMatch) {
-    const [, quantity, ingredient] = quantityMatch;
-    return {
-      original: ingredientText,
-      quantity: quantity.trim(),
-      unit: null,
-      ingredient: ingredient.trim()
-    };
-  }
-  
-  // If no quantity found, return the whole thing as ingredient
-  return {
-    original: ingredientText,
-    quantity: null,
-    unit: null,
-    ingredient: cleaned
-  };
-};
-
 const AddToShoppingListModal: React.FC<AddToShoppingListModalProps> = ({
   isOpen,
   onClose,
@@ -93,6 +54,9 @@ const AddToShoppingListModal: React.FC<AddToShoppingListModalProps> = ({
 
   useEffect(() => {
     if (isOpen && session) {
+      setSelectedList("");
+      setShowCreateNew(false);
+      setNewListName("");
       fetchShoppingLists();
       if (recipe) {
         extractIngredients();
@@ -119,30 +83,9 @@ const AddToShoppingListModal: React.FC<AddToShoppingListModalProps> = ({
   };
 
   const extractIngredients = () => {
-    if (!recipe?.analysis) return;
-
-    const lines = recipe.analysis.split('\n');
-    const ingredientSection = lines.findIndex(line => 
-      line.toLowerCase().includes('ingredients') || 
-      line.toLowerCase().includes('ingredient')
-    );
-    
-    if (ingredientSection !== -1) {
-      const extractedIngredients: ParsedIngredient[] = [];
-      for (let i = ingredientSection + 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-        if (line.toLowerCase().includes('instructions') || 
-            line.toLowerCase().includes('direction')) break;
-        
-        const parsedIngredient = parseIngredient(line);
-        if (parsedIngredient.ingredient && parsedIngredient.ingredient.length > 2) {
-          extractedIngredients.push(parsedIngredient);
-        }
-      }
-      setIngredients(extractedIngredients);
-      setSelectedIngredients(new Set(extractedIngredients.map(ing => ing.original))); // Select all by default
-    }
+    const parsed = parseShoppingIngredients(recipe?.analysis).map((item, i) => ({ ...item, original: String(i) }));
+    setIngredients(parsed);
+    setSelectedIngredients(new Set(parsed.map(item => item.original)));
   };
 
   const handleCreateNewList = async () => {

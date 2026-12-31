@@ -70,6 +70,7 @@ export const useRecipeForm = (session?: any, onSubmit?: (data: { title: string; 
   };
 
   const saveRecipe = async () => {
+    if (saving || saveSuccess) return;
     if (!session?.user?.id) {
       toast({
         title: "Not Signed In",

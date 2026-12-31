@@ -9,8 +9,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import SocialShareButtons from "./SocialShareButtons";
-import ShareLinkSection from "./ShareLinkSection";
 
 interface Recipe {
   id: string;
@@ -37,8 +35,6 @@ const RecipeShareModal: React.FC<RecipeShareModalProps> = ({
 
   if (!recipe) return null;
 
-  const shareUrl = `${window.location.origin}/recipe/${recipe.id}`;
-  const shareTitle = `Check out this amazing recipe: ${recipe.title}`;
 
   const copyRecipeText = async () => {
     if (!recipe.analysis) return;
@@ -68,8 +64,7 @@ const RecipeShareModal: React.FC<RecipeShareModalProps> = ({
         </DialogHeader>
         
         <div className="space-y-6">
-          <SocialShareButtons shareUrl={shareUrl} shareTitle={shareTitle} />
-          <ShareLinkSection shareUrl={shareUrl} />
+          <p className="text-sm text-muted-foreground">This recipe is private to your account. Copy its text to share it outside the app.</p>
 
           {/* Quick Actions */}
           <div className="border-t pt-4">

@@ -8,8 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Plus, Users, Globe, Lock } from "lucide-react";
+import { Plus, Lock } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
@@ -98,8 +97,8 @@ const Collections: React.FC<CollectionsProps> = ({ session }) => {
           user_id: session.user.id,
           title: newCollection.title.trim(),
           description: newCollection.description.trim() || null,
-          is_public: newCollection.is_public,
-          is_collaborative: newCollection.is_collaborative,
+          is_public: false,
+          is_collaborative: false,
         });
 
       if (error) throw error;
@@ -147,7 +146,7 @@ const Collections: React.FC<CollectionsProps> = ({ session }) => {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold text-emerald-800">Recipe Collections</h1>
-            <p className="text-emerald-600 mt-2">Organize and share your favorite recipes</p>
+            <p className="text-emerald-600 mt-2">Organize your favorite recipes</p>
           </div>
           
           <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
@@ -181,22 +180,7 @@ const Collections: React.FC<CollectionsProps> = ({ session }) => {
                     rows={3}
                   />
                 </div>
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="public">Make public</Label>
-                  <Switch
-                    id="public"
-                    checked={newCollection.is_public}
-                    onCheckedChange={(checked) => setNewCollection(prev => ({ ...prev, is_public: checked }))}
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="collaborative">Allow collaboration</Label>
-                  <Switch
-                    id="collaborative"
-                    checked={newCollection.is_collaborative}
-                    onCheckedChange={(checked) => setNewCollection(prev => ({ ...prev, is_collaborative: checked }))}
-                  />
-                </div>
+                <p className="text-sm text-muted-foreground">Collections are private to your account.</p>
                 <Button onClick={handleCreateCollection} disabled={creating || !newCollection.title.trim()} className="w-full">
                   {creating ? "Creating..." : "Create Collection"}
                 </Button>
@@ -207,29 +191,11 @@ const Collections: React.FC<CollectionsProps> = ({ session }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {collections.map((collection) => (
-            <Card key={collection.id} className="hover:shadow-lg transition-shadow cursor-pointer">
+            <Card key={collection.id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <CardTitle className="text-lg">{collection.title}</CardTitle>
-                  <div className="flex gap-1">
-                    {collection.is_public ? (
-                      <Badge variant="secondary" className="flex items-center gap-1">
-                        <Globe size={12} />
-                        Public
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="flex items-center gap-1">
-                        <Lock size={12} />
-                        Private
-                      </Badge>
-                    )}
-                    {collection.is_collaborative && (
-                      <Badge variant="secondary" className="flex items-center gap-1">
-                        <Users size={12} />
-                        Collaborative
-                      </Badge>
-                    )}
-                  </div>
+                  <Badge variant="outline"><Lock size={12} className="mr-1" />Private</Badge>
                 </div>
               </CardHeader>
               <CardContent>
@@ -238,7 +204,7 @@ const Collections: React.FC<CollectionsProps> = ({ session }) => {
                 )}
                 <div className="flex justify-between items-center text-sm text-gray-500">
                   <span>{collection.recipe_count || 0} recipes</span>
-                  <span>{new Date(collection.created_at).toLocaleDateString()}</span>
+                  <Button variant="outline" size="sm" onClick={() => navigate(`/collections/${collection.id}`)}>Open collection</Button>
                 </div>
               </CardContent>
             </Card>
