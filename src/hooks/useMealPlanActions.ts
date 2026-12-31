@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { Session } from "@/lib/session";
 import { api } from "@/starter/client";
 import { withRecipes } from "@/lib/recipes";
+import { parseShoppingIngredients } from "@/lib/shoppingIngredients";
 import { useToast } from "@/hooks/use-toast";
 
 interface MealPlan {
@@ -13,43 +14,6 @@ interface MealPlan {
   end_date: string;
   created_at: string;
 }
-
-// Helper function to parse ingredient strings into quantity, unit, and ingredient
-const parseIngredient = (ingredientText: string) => {
-  // Remove only non-measurement bullet points (•, *, -, but NOT numbers or fractions)
-  const cleaned = ingredientText.replace(/^[-•*]\s*/, '').trim();
-  
-  // Regular expression to match quantity (including fractions), unit, and ingredient
-  // Matches patterns like: "2 cups flour", "1/2 tsp salt", "3 large eggs", "200g butter"
-  const match = cleaned.match(/^(\d+(?:\/\d+)?(?:\.\d+)?)\s*([a-zA-Z]*)\s+(.+)$/);
-  
-  if (match) {
-    const [, quantity, unit, ingredient] = match;
-    return {
-      quantity: quantity.trim(),
-      unit: unit.trim() || null,
-      ingredient: ingredient.trim()
-    };
-  }
-  
-  // Try to match just quantity and ingredient (no unit)
-  const quantityMatch = cleaned.match(/^(\d+(?:\/\d+)?(?:\.\d+)?)\s+(.+)$/);
-  if (quantityMatch) {
-    const [, quantity, ingredient] = quantityMatch;
-    return {
-      quantity: quantity.trim(),
-      unit: null,
-      ingredient: ingredient.trim()
-    };
-  }
-  
-  // If no quantity found, return the whole thing as ingredient
-  return {
-    quantity: null,
-    unit: null,
-    ingredient: cleaned
-  };
-};
 
 export const useMealPlanActions = (
   mealPlan: MealPlan | null,
@@ -81,6 +45,7 @@ export const useMealPlanActions = (
 
   const handleGenerateShoppingList = async () => {
     try {
+      if (!session?.user?.id || !mealPlan) throw new Error("Sign in and select a meal plan first.");
       // Get all meal plan items for this plan
       const { data: items, error: itemsError } = await api
         .from("meal_plan_items")
@@ -99,75 +64,41 @@ export const useMealPlanActions = (
         return;
       }
 
-      // Create shopping list
-      const { data: shoppingList, error: listError } = await api
-        .from("shopping_lists")
-        .insert([{
-          user_id: session!.user.id,
-          title: `Shopping for ${mealPlan?.title}`,
-          meal_plan_id: mealPlanId
-        }])
-        .select()
-        .single();
-
-      if (listError) throw listError;
-
       // Extract ingredients from all recipes and add to shopping list
       const ingredients: Array<{
-        shopping_list_id: string;
         ingredient: string;
         quantity: string | null;
         unit: string | null;
         recipe_id: string;
       }> = [];
 
-      mealPlanItems.forEach((item: any) => {
-        if (item.recipes?.analysis) {
-          // Parse ingredients from recipe analysis
-          const lines = item.recipes.analysis.split('\n');
-          const ingredientSection = lines.findIndex(line => 
-            line.toLowerCase().includes('ingredients') || 
-            line.toLowerCase().includes('ingredient')
-          );
-          
-          if (ingredientSection !== -1) {
-            for (let i = ingredientSection + 1; i < lines.length; i++) {
-              const line = lines[i].trim();
-              if (!line) continue;
-              if (line.toLowerCase().includes('instructions') || 
-                  line.toLowerCase().includes('direction')) break;
-              
-              // Parse the ingredient line to extract quantity, unit, and ingredient
-              const parsedIngredient = parseIngredient(line);
-              
-              if (parsedIngredient.ingredient && parsedIngredient.ingredient.length > 2) {
-                ingredients.push({
-                  shopping_list_id: shoppingList.id,
-                  ingredient: parsedIngredient.ingredient,
-                  quantity: parsedIngredient.quantity,
-                  unit: parsedIngredient.unit,
-                  recipe_id: item.recipes.id
-                });
-              }
-            }
-          }
-        }
-      });
-
-      if (ingredients.length > 0) {
-        const { error: itemsError } = await api
-          .from("shopping_list_items")
-          .insert(ingredients);
-
-        if (itemsError) throw itemsError;
+      for (const item of mealPlanItems) {
+        const parsed = parseShoppingIngredients(item.recipes?.analysis);
+        if (!parsed.length) throw new Error(`No readable ingredients for "${item.recipes?.title || "a recipe"}". Add an Ingredients list before retrying.`);
+        ingredients.push(...parsed.map(ingredient => ({ ...ingredient, recipe_id: item.recipes.id })));
       }
+
+      if (!ingredients.length) {
+        toast({
+          title: "No ingredients found",
+          description: "Add recipes with an Ingredients section before generating a shopping list.",
+          variant: "destructive",
+        });
+        return;
+      }
+      const { data: listId, error: listError } = await api.rpc("generate_shopping_list", {
+        plan_id: mealPlanId,
+        payload: { items: ingredients },
+      });
+      if (listError) throw listError;
+      if (!listId) throw new Error("No shopping list was returned.");
 
       toast({
         title: "Success",
         description: "Shopping list generated successfully!",
       });
 
-      navigate("/shopping-lists");
+      navigate(`/shopping-list/${listId}`);
     } catch (error: any) {
       toast({
         title: "Error",

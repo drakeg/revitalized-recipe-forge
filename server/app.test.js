@@ -76,6 +76,25 @@ async function checkRules(amy, a, bob, b) {
     assert.equal((await browser()('db', { table, op: 'select' })).status, 403)
   }
 
+  // Generating a list is atomic, tied to the caller's plan, and supports multiple items.
+  const generate = (who, items) => who('rpc/generate_shopping_list', { plan_id: plan.id, payload: { items } })
+  const goodItem = { recipe_id: recipe.id, ingredient: 'flour', quantity: '2', unit: 'cups' }
+  assert.equal((await generate(bob, [goodItem])).status, 403)
+  assert.equal((await generate(browser(), [goodItem])).status, 403)
+  assert.equal((await generate(amy, [])).status, 400)
+  assert.equal((await generate(amy, [goodItem, { ...goodItem, ingredient: '' }])).status, 400)
+  const otherRecipe = await add(amy, 'recipes', { user_id: a, title: 'Soup', original_text: 'Soup recipe' })
+  assert.equal((await generate(amy, [{ ...goodItem, recipe_id: otherRecipe.id }])).status, 400)
+  assert.equal((await amy('db', { table: 'shopping_lists', op: 'select' })).data.length, 1, 'failures leave no empty lists')
+  const generated = await generate(amy, [goodItem, { ...goodItem, ingredient: 'salt', quantity: '1', unit: 'tsp' }])
+  assert.equal(generated.status, 200, JSON.stringify(generated.error))
+  const generatedItems = await amy('db', { table: 'shopping_list_items', op: 'select', filters: [['eq', 'shopping_list_id', generated.data]] })
+  assert.equal(generatedItems.data.length, 2)
+  const flour = generatedItems.data.find(i => i.ingredient === 'flour')
+  assert.equal((await bob('db', { table: 'shopping_list_items', op: 'update', values: { checked: true }, filters: [['eq', 'id', flour.id]], select: 'id' })).data.length, 0)
+  assert.equal((await amy('db', { table: 'shopping_list_items', op: 'update', values: { checked: true }, filters: [['eq', 'id', flour.id]], select: 'checked' })).data[0].checked, true)
+  assert.deepEqual((await bob('db', { table: 'shopping_lists', op: 'select', filters: [['eq', 'id', generated.data]] })).data, [])
+
   // Nobody can give themselves premium, admin or someone else's name
   const mine = [['eq', 'id', b]]
   for (const values of [{ is_paid: true }, { is_admin: true }, { email: 'amy@example.com' }]) assert.equal((await bob('db', { table: 'profiles', op: 'update', values, filters: mine })).status, 403)

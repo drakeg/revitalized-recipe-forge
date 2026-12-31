@@ -9,16 +9,17 @@ Goal: let users import recipes safely from the web while keeping the application
 - [x] Add a basic regression check for the import guards.
 - [x] Refresh README with technology and live GitHub status badges.
 - [x] Run complete PostgreSQL-backed CI on main after Sprint 1 merge.
-- [ ] Verify the coordinated Vite 8 / React Router 7 security upgrade and resolve overlapping PRs.
+- [x] Verify coordinated Vite 8 / React Router 7 upgrade (#23 merged; main CI passed; #18 superseded).
 - [ ] Verify the full browser import → analyze → save workflow on a deployed installation.
 
 Acceptance: supported recipe pages can be imported; unsupported content fails cleanly; CI typecheck, build and database tests pass.
 
-## Sprint 2 — Functional recipe workflow (planned)
+## Sprint 2 — Functional recipe workflow (in progress)
 
 - Test paste, upload, and URL import end to end, including failure states.
 - Save edited recipes and expose collections clearly.
-- Verify meal planning and shopping list workflows with two separate accounts.
+- Make meal-plan shopping list generation atomic and add two-account API regression tests.
+- Verify shopping list generation, editing and check-off in browser on a deployed installation.
 - Audit usage limits and premium feature gates.
 
 ## Sprint 3 — SMB pilot readiness (planned)

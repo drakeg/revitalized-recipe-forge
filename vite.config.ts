@@ -8,7 +8,7 @@ const api = (mode: string): Plugin => ({
   name: "app-api",
   async configureServer(server) {
     for (const [k, v] of Object.entries(loadEnv(mode, process.cwd(), ""))) process.env[k] ??= v;
-    const load = (file: string) => import(path.resolve(__dirname, file));
+    const load = (file: string) => import(path.resolve(import.meta.dirname, file));
     const [{ createApp }, { nodeHandler }] = await Promise.all([load("server/app.js"), load("server/node.js")]);
     const handler = nodeHandler(createApp());
     server.middlewares.use((req, res, next) => {
@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => ({
   ].filter(Boolean),
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
 }));
