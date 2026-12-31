@@ -16,6 +16,8 @@ import Privacy from "./pages/Privacy";
 import ShoppingLists from "./pages/ShoppingLists";
 import ShoppingListView from "./pages/ShoppingListView";
 import RecipeView from "./pages/RecipeView";
+import RecipeEditor from "./pages/RecipeEditor";
+import CollectionView from "./pages/CollectionView";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -39,12 +41,15 @@ const Pages = () => {
       <Route path="/dashboard" element={<Dashboard session={session} />} />
       <Route path="/profile" element={<Profile session={session} />} />
       <Route path="/collections" element={<Collections session={session} />} />
+      <Route path="/collections/:id" element={<CollectionView session={session} />} />
       <Route path="/exchange" element={<Exchange session={session} />} />
       <Route path="/meal-planning" element={<MealPlanning session={session} />} />
       <Route path="/meal-plan/:id" element={<MealPlanView session={session} />} />
       <Route path="/shopping-lists" element={<ShoppingLists session={session} />} />
       <Route path="/shopping-list/:id" element={<ShoppingListView session={session} />} />
       <Route path="/recipe/:id" element={<RecipeView />} />
+      <Route path="/recipe/new" element={<RecipeEditor session={session} />} />
+      <Route path="/recipe/:id/edit" element={<RecipeEditor session={session} />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

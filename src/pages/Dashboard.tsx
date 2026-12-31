@@ -116,7 +116,7 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
   };
 
   const handleEditRecipe = (recipe: Recipe) => {
-    navigate("/");
+    navigate(`/recipe/${recipe.id}/edit`);
   };
 
   const handleDeleteRecipe = async (recipeId: string) => {
@@ -334,16 +334,20 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
         </div>
 
         {/* Recipes Section */}
-        <div className="mb-6 flex justify-between items-center">
+        <div className="mb-6 flex flex-wrap gap-3 justify-between items-center">
           <h2 className="text-2xl font-semibold text-emerald-800">
             Your Recipes ({recipes.length})
           </h2>
+          <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => navigate("/collections")}>Collections</Button>
+          {isPaid && <Button variant="outline" onClick={() => navigate("/recipe/new")}>Add recipe</Button>}
           <Button
             onClick={() => navigate("/")}
             className="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg transition-colors"
           >
             Convert New Recipe
           </Button>
+          </div>
         </div>
 
         <RecipeGrid 

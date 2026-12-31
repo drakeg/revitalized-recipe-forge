@@ -15,6 +15,10 @@ npm run dev                  # site and API on http://localhost:8080
 
 The tables are created on the first request. Open `/setup` to create the admin account.
 
+## Recipe book and collections
+
+From the dashboard, Premium members can add recipes manually without an AI key or convert a recipe using analysis. Use Edit to revise saved content; the original imported text remains unchanged. Collections are private and can contain multiple recipes; removing membership does not delete the recipe. Ingredient lists and common Markdown tables are supported in shopping lists. To share externally, copy the recipe text instead of a private link.
+
 ## Host it
 
 - **Vercel (free plan works):** import the repo, add `DATABASE_URL` (a free [Neon](https://neon.tech) database works), deploy, then open `/setup` **straight away**. Whoever gets there first is the admin.

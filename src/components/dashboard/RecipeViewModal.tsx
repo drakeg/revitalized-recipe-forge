@@ -40,7 +40,7 @@ const RecipeViewModal: React.FC<RecipeViewModalProps> = ({
       <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl text-emerald-800">
-            {title || recipe.title}
+            {recipe.title}
           </DialogTitle>
         </DialogHeader>
         
@@ -51,6 +51,7 @@ const RecipeViewModal: React.FC<RecipeViewModalProps> = ({
           </TabsList>
           
           <TabsContent value="recipe" className="space-y-6 mt-6">
+            {!ingredients.length && !instructions.length && <pre className="whitespace-pre-wrap font-sans text-sm">{recipe.analysis}</pre>}
             {/* Ingredients */}
             {ingredients.length > 0 && (
               <section>

@@ -1,3 +1,4 @@
+import { parseShoppingIngredients, formatShoppingIngredient } from "./shoppingIngredients";
 // This improved utility parses markdown returned by the backend into { title, ingredients, instructions, nutritionTable }.
 // Now more robust to changes in markdown heading level and stray whitespace, and strips "Healthier" from titles.
 
@@ -23,11 +24,11 @@ export function parseRecipeMarkdown(result: string) {
     const line = lines[i];
 
     // Recognize section headings (robust to markdown levels)
-    if (/^#+\s*ingredients?/i.test(line)) {
+    if (/^(?:#+\s*|\*\*)?ingredients?\s*:?(?:\*\*)?$/i.test(line)) {
       section = "ingredients";
       continue;
     }
-    if (/^#+\s*instructions?/i.test(line)) {
+    if (/^(?:#+\s*|\*\*)?(?:instructions?|directions?|method)\s*:?(?:\*\*)?$/i.test(line)) {
       section = "instructions";
       continue;
     }
@@ -116,8 +117,7 @@ export function parseRecipeMarkdown(result: string) {
     }
   }
 
-  // Debug: log parsing result
-  console.log("parseRecipeMarkdown result", { title, ingredients, instructions, nutritionTable });
+  ingredients = parseShoppingIngredients(result).map(formatShoppingIngredient);
 
   return { title, ingredients, instructions, nutritionHeader, nutritionTable };
 }

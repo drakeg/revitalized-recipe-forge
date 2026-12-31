@@ -17,8 +17,9 @@ Acceptance: supported recipe pages can be imported; unsupported content fails cl
 ## Sprint 2 — Functional recipe workflow (in progress)
 
 - Test paste, upload, and URL import end to end, including failure states.
-- Save edited recipes and expose collections clearly.
-- Make meal-plan shopping list generation atomic and add two-account API regression tests.
+- Verify saved recipe navigation, edits and collection membership in the deployed browser.
+- [x] Make meal-plan shopping list generation atomic and add two-account API regression tests (#26 merged).
+- Implement manual recipe entry, persistent editing, private collection membership, and legacy ingredient tables; verify new regression coverage.
 - Verify shopping list generation, editing and check-off in browser on a deployed installation.
 - Audit usage limits and premium feature gates.
 

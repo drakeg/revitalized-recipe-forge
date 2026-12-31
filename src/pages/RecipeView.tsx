@@ -14,6 +14,7 @@ interface Recipe {
   id: string;
   title: string;
   analysis: string | null;
+  original_text: string;
   created_at: string;
   updated_at: string;
 }
@@ -77,26 +78,10 @@ const RecipeView: React.FC = () => {
 
   const handleShare = async () => {
     try {
-      await navigator.share({
-        title: recipe?.title,
-        text: `Check out this amazing recipe: ${recipe?.title}`,
-        url: window.location.href,
-      });
-    } catch (error) {
-      // Fallback to clipboard
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        toast({
-          title: "Copied!",
-          description: "Recipe link copied to clipboard",
-        });
-      } catch (clipboardError) {
-        toast({
-          title: "Error",
-          description: "Failed to share recipe",
-          variant: "destructive",
-        });
-      }
+      await navigator.clipboard.writeText(recipe?.analysis || recipe?.original_text || "");
+      toast({ title: "Copied", description: "Recipe text copied to clipboard." });
+    } catch {
+      toast({ title: "Could not copy", description: "Select and copy the recipe text manually.", variant: "destructive" });
     }
   };
 
@@ -108,7 +93,7 @@ const RecipeView: React.FC = () => {
     );
   }
 
-  if (!recipe || !recipe.analysis) {
+  if (!recipe) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-yellow-50 flex items-center justify-center">
         <div className="text-center space-y-4">
@@ -122,7 +107,7 @@ const RecipeView: React.FC = () => {
     );
   }
 
-  const { title, ingredients, instructions, nutritionTable } = parseRecipeMarkdown(recipe.analysis);
+  const { title, ingredients, instructions, nutritionTable } = parseRecipeMarkdown(recipe.analysis || recipe.original_text);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-yellow-50">
@@ -138,6 +123,7 @@ const RecipeView: React.FC = () => {
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Home
             </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate(`/recipe/${recipe.id}/edit`)}>Edit recipe</Button>
             <Button
               onClick={handleShare}
               variant="outline"
@@ -145,12 +131,12 @@ const RecipeView: React.FC = () => {
               className="flex items-center gap-2"
             >
               <Share2 className="w-4 h-4" />
-              Share
+              Copy recipe
             </Button>
           </div>
           
           <h1 className="text-3xl font-bold text-emerald-800 mb-4">
-            {title || recipe.title}
+            {recipe.title}
           </h1>
           
           {totalRatings > 0 && (
@@ -176,6 +162,7 @@ const RecipeView: React.FC = () => {
             </TabsList>
             
             <TabsContent value="recipe" className="p-6 space-y-8">
+              {!ingredients.length && !instructions.length && <pre className="whitespace-pre-wrap font-sans text-sm">{recipe.analysis || recipe.original_text}</pre>}
               {/* Ingredients */}
               {ingredients.length > 0 && (
                 <section>

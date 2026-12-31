@@ -10,7 +10,18 @@ test('shopping ingredients retain fractions, units and descriptors; stop before 
     { quantity: null, unit: null, ingredient: 'salt to taste' }
   ])
 })
-test('no ingredient heading or readable list returns no items rather than instructions or table markup', () => {
+test('no ingredient heading or recognized table returns no items rather than instructions or table markup', () => {
   assert.deepEqual(parseShoppingIngredients('This mentions ingredients.\nMix the sauce.'), [])
-  assert.deepEqual(parseShoppingIngredients('**Ingredients:**\n| Item | Quantity |\n| --- | --- |\n| Flour | 1 cup |\n**Directions:**\nMix.'), [])
+  assert.deepEqual(parseShoppingIngredients('**Ingredients:**\n| Unknown | Quantity |\n| --- | --- |\n| Flour | 1 cup |\n**Directions:**\nMix.'), [])
+})
+
+
+test('legacy tables support amount and separate unit columns in any order', () => {
+  assert.deepEqual(parseShoppingIngredients('**Ingredients:**\n| Item | Quantity |\n| --- | --- |\n| Flour | 1 cup |\n| Salt | to taste |\n**Directions:**\nMix.'), [
+    { ingredient: 'Flour', quantity: '1', unit: 'cup' },
+    { ingredient: 'Salt', quantity: 'to taste', unit: null }
+  ])
+  assert.deepEqual(parseShoppingIngredients('## Ingredients\n| Unit | Ingredient | Amount |\n|:---|---|---:|\n| g | Butter | 200 |\n## Nutrition\n| Calories | 50 |'), [
+    { ingredient: 'Butter', quantity: '200', unit: 'g' }
+  ])
 })

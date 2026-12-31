@@ -41,10 +41,10 @@ const RecipeFormActions: React.FC<RecipeFormActionsProps> = ({
           <Button
             variant="default"
             className="font-semibold text-white px-6 py-2 bg-emerald-500 hover:bg-emerald-600 border-2 border-emerald-500"
-            disabled={saving}
+            disabled={saving || !!saveSuccess}
             onClick={onSave}
           >
-            {saving ? "Saving..." : "Save to My Recipe Book"}
+            {saving ? "Saving..." : saveSuccess ? "Saved to Recipe Book" : "Save to My Recipe Book"}
           </Button>
         )}
         {!userIsPaid && (
