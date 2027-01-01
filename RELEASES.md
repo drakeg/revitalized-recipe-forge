@@ -16,6 +16,13 @@
 - Added private collection detail pages with add/remove membership and linked recipes.
 - Added legacy Markdown ingredient table support for viewing and shopping lists; corrected misleading sharing controls.
 
+- Added the free 7-day planner at `/planner` (from PostDose): 55 recipes, swaps, grocery list and PDF, no account needed. Signed-in people can save a week to their meal plans and shopping lists without Premium; those saved plans and lists are open to them.
+- Nutrition is now worked out from USDA data instead of written by the AI. Carbohydrates, fiber and sugar are no longer shown. Recipes that can't be worked out show the reason and no number.
+- Added optional ingredient swaps under recipes.
+- Fixed ingredient groups being cut off or listed as ingredients, and the dashboard being wider than a phone screen.
+- Signing up now returns people to the page they came from.
+- New database migration: `0006_planner.sql` (one nullable column on recipes, one function).
+
 ### Verified
 - #23 merged; main CI passed; overlapping #18 closed.
 - #26 merged; 18/18 database and unit tests passed; dependency audit clean.

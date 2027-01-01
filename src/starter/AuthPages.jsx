@@ -9,6 +9,8 @@ import { Brand, Field, Footer, FormError, useTitle } from './ui'
 import { EMAIL_RE, MIN_PW, friendly, hashToken, safeNext } from './util'
 
 const nextPath = () => safeNext(param('next'), config.appPath)
+// Keeps the page they came from when they switch between signing in and signing up.
+const withNext = (path) => (param('next') ? `${path}?next=${encodeURIComponent(nextPath())}` : path)
 
 function AuthLayout({ title, intro, children, foot }) {
   const { serverError } = useAuth()
@@ -36,7 +38,7 @@ function SignupForm({ setupAdmin = false }) {
   const [error, setError] = useState('')
   const [status, setStatus] = useState('idle')
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
-  const home = setupAdmin ? '/admin' : config.appPath
+  const home = setupAdmin ? '/admin' : nextPath()
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -77,7 +79,7 @@ function SignupForm({ setupAdmin = false }) {
 export function Signup() {
   const { settings } = useSettings()
   return (
-    <AuthLayout title="Create your account" intro={config.signupIntro} foot={<>Already have an account? <Link to="/login">Sign in</Link></>}>
+    <AuthLayout title="Create your account" intro={config.signupIntro} foot={<>Already have an account? <Link to={withNext('/login')}>Sign in</Link></>}>
       {settings.signups_enabled ? <SignupForm /> : <p>New accounts are closed right now.</p>}
     </AuthLayout>
   )
@@ -133,7 +135,7 @@ export function Login() {
   }
 
   return (
-    <AuthLayout title="Sign in" foot={<>New here? <Link to="/signup">Create an account</Link></>}>
+    <AuthLayout title="Sign in" foot={<>New here? <Link to={withNext('/signup')}>Create an account</Link></>}>
       <form className="st-form" onSubmit={onSubmit} noValidate>
         <Field label="Email" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         <Field label="Password" type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />

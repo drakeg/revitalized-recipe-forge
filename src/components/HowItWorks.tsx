@@ -25,7 +25,7 @@ const steps = [
   {
     icon: <Upload className="text-lime-600 mb-2" size={28} />,
     title: "Submit",
-    text: "Submit your recipe for instant nutritional analysis.",
+    text: "Get a healthier version, with nutrition worked out from USDA data when every main ingredient can be measured.",
   },
   {
     icon: <UserPlus className="text-emerald-700 mb-2" size={28} />,

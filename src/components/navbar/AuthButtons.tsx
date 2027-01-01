@@ -1,5 +1,6 @@
 
 import React from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogIn, UserPlus } from "lucide-react";
 
@@ -11,6 +12,7 @@ interface AuthButtonsProps {
 const AuthButtons: React.FC<AuthButtonsProps> = ({ onLogin, onSignup }) => {
   return (
     <div className="flex items-center gap-2">
+      <Button asChild variant="ghost" size="sm" className="text-emerald-900 hover:bg-emerald-100/70"><Link to="/planner">Free planner</Link></Button>
       <Button
         variant="outline"
         size="sm"

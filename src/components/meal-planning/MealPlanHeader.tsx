@@ -16,8 +16,8 @@ interface MealPlan {
 interface MealPlanHeaderProps {
   mealPlan: MealPlan;
   onBack: () => void;
-  onAddRecipe: () => void;
-  onGenerateShoppingList: () => void;
+  onAddRecipe?: () => void;
+  onGenerateShoppingList?: () => void;
 }
 
 const MealPlanHeader: React.FC<MealPlanHeaderProps> = ({
@@ -37,7 +37,7 @@ const MealPlanHeader: React.FC<MealPlanHeaderProps> = ({
         Back to Meal Plans
       </Button>
       
-      <div className="flex justify-between items-start">
+      <div className="flex flex-wrap gap-4 justify-between items-start">
         <div>
           <h1 className="text-3xl font-bold text-emerald-800 mb-2 flex items-center gap-2">
             <Calendar className="w-8 h-8" />
@@ -52,20 +52,20 @@ const MealPlanHeader: React.FC<MealPlanHeaderProps> = ({
         </div>
         
         <div className="flex gap-2">
-          <Button
+          {onGenerateShoppingList && <Button
             onClick={onGenerateShoppingList}
             className="bg-blue-500 hover:bg-blue-600 text-white flex items-center gap-2"
           >
             <ShoppingCart className="w-4 h-4" />
             Generate Shopping List
-          </Button>
-          <Button
+          </Button>}
+          {onAddRecipe && <Button
             onClick={onAddRecipe}
             className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             Add Recipe
-          </Button>
+          </Button>}
         </div>
       </div>
     </div>

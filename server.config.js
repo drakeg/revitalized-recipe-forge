@@ -7,5 +7,5 @@ export default {
     'recipe_ratings', 'user_preferences', 'recipe_collections', 'recipe_collection_items', 'private_messages', 'recipe_gifts', 'recipe_swap_requests'],
   functions: ['admin_exists', 'admin_users', 'admin_set_disabled', 'admin_set_admin', 'admin_save_settings',
     'admin_activity', 'admin_stats', 'admin_handle_removal',
-    'generate_shopping_list', 'get_recipe_rating_stats', 'my_messages', 'my_gifts', 'my_swaps', 'send_message'],
+    'generate_shopping_list', 'save_planner_week', 'get_recipe_rating_stats', 'my_messages', 'my_gifts', 'my_swaps', 'send_message'],
 }

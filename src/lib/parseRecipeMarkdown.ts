@@ -1,24 +1,17 @@
 import { parseShoppingIngredients, formatShoppingIngredient } from "./shoppingIngredients";
-// This improved utility parses markdown returned by the backend into { title, ingredients, instructions, nutritionTable }.
+import { servingsLine, stripNutrition } from "./nutrition/recipe";
+// This improved utility parses markdown returned by the backend into { title, servings, ingredients, instructions }. Nutrition is worked out separately, in nutrition/recipe.js.
 // Now more robust to changes in markdown heading level and stray whitespace, and strips "Healthier" from titles.
 
 export function parseRecipeMarkdown(result: string) {
   // Split into lines & clean up leading/trailing whitespace
-  const lines = result.split('\n').map(l => l.trim()).filter(line => line.length > 0);
+  const lines = stripNutrition(result).split('\n').map(l => l.trim()).filter(line => line.length > 0);
 
   let title = "";
   let ingredients: string[] = [];
   let instructions: string[] = [];
-  let nutritionHeader = "";
-  let nutritionTable:
-    | {
-        headers: string[];
-        rows: string[][];
-      }
-    | null = null;
 
-  let section: "title" | "ingredients" | "instructions" | "nutritionLabel" | null = null;
-  let buffer: string[] = [];
+  let section: "title" | "ingredients" | "instructions" | null = null;
 
   for (let i = 0; i < lines.length; ++i) {
     const line = lines[i];
@@ -30,10 +23,6 @@ export function parseRecipeMarkdown(result: string) {
     }
     if (/^(?:#+\s*|\*\*)?(?:instructions?|directions?|method)\s*:?(?:\*\*)?$/i.test(line)) {
       section = "instructions";
-      continue;
-    }
-    if (/^#+\s*nutrition/i.test(line) || /nutrition facts/i.test(line)) {
-      section = "nutritionLabel";
       continue;
     }
     // Only treat first non-empty line (not a heading or a section) as the recipe title
@@ -73,15 +62,6 @@ export function parseRecipeMarkdown(result: string) {
       }
       continue;
     }
-    if (section === "nutritionLabel") {
-      // Skip separator/markdown-only lines (like |----|----|)
-      if (
-        line.includes('|') &&
-        !/^(\s*\|?\s*-+\s*)+\|?\s*$/.test(line) // filters |----|-----| etc
-      ) {
-        buffer.push(line);
-      }
-    }
   }
 
   // Remove any "Healthier" prefix/casing in the title
@@ -89,35 +69,7 @@ export function parseRecipeMarkdown(result: string) {
     title = title.replace(/^healthier\b\s*/i, "");
   }
 
-  // Nutrition: parse markdown table (header plus all value rows)
-  if (buffer.length > 1) {
-    const headerRow = buffer[0];
-    // All actual value rows (not headers or separators)
-    const valueRows = buffer
-      .slice(1)
-      .filter(
-        (l) =>
-          l &&
-          !/^(\s*\|?\s*-+\s*)+\|?\s*$/.test(l) && // not all dashes
-          /\|/.test(l) // must have a pipe
-      );
-    const headers = headerRow.split("|").map((h) => h.trim()).filter(Boolean);
-    const rows: string[][] = [];
-    for (let valueRow of valueRows) {
-      const vals = valueRow.split("|").map((v) => v.trim()).filter(Boolean);
-      // Only include rows where at least one cell isn't blank and array length matches headers
-      if (vals.length >= 2 && vals.length <= headers.length) {
-        // If missing trailing values, fill with blanks:
-        while (vals.length < headers.length) vals.push("");
-        rows.push(vals);
-      }
-    }
-    if (headers.length && rows.length) {
-      nutritionTable = { headers, rows };
-    }
-  }
-
   ingredients = parseShoppingIngredients(result).map(formatShoppingIngredient);
 
-  return { title, ingredients, instructions, nutritionHeader, nutritionTable };
+  return { title, servings: servingsLine(result), ingredients, instructions };
 }

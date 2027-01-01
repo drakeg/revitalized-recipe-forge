@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { stripNutrition } from "@/lib/nutrition/recipe";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 
@@ -40,7 +41,7 @@ const RecipeShareModal: React.FC<RecipeShareModalProps> = ({
     if (!recipe.analysis) return;
     
     try {
-      await navigator.clipboard.writeText(recipe.analysis);
+      await navigator.clipboard.writeText(stripNutrition(recipe.analysis));
       toast({
         title: "Copied!",
         description: "Recipe text copied to clipboard",

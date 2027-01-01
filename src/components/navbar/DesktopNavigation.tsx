@@ -1,5 +1,6 @@
 
 import React from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LayoutDashboard, Calendar, ShoppingCart, Crown, LogOut } from "lucide-react";
@@ -33,10 +34,11 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
       )}
 
       {!loading && !isPaid && (
-        <UpgradeButton size="sm" showText={false} className="mr-2" />
+        <UpgradeButton size="sm" showText={false} className="mr-2 hidden lg:inline-flex" />
       )}
 
       <div className="hidden lg:flex items-center gap-2">
+        <Button asChild variant="outline" size="sm" className="border-emerald-400 text-emerald-900 hover:bg-emerald-100"><Link to="/planner">Free planner</Link></Button>
         <Button
           variant="outline"
           size="sm"
@@ -49,24 +51,20 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
         <Button
           variant="outline"
           size="sm"
-          className={`flex items-center gap-1 border-emerald-400 text-emerald-900 hover:bg-emerald-100 relative ${!isPaid ? 'opacity-60' : ''}`}
-          onClick={isPaid ? onMealPlansClick : undefined}
-          disabled={!isPaid}
+          className="flex items-center gap-1 border-emerald-400 text-emerald-900 hover:bg-emerald-100 relative"
+          onClick={onMealPlansClick}
         >
           <Calendar size={16} />
           Meal Plans
-          {!loading && !isPaid && <Crown size={12} className="text-yellow-600 ml-1" />}
         </Button>
         <Button
           variant="outline"
           size="sm"
-          className={`flex items-center gap-1 border-emerald-400 text-emerald-900 hover:bg-emerald-100 relative ${!isPaid ? 'opacity-60' : ''}`}
-          onClick={isPaid ? onShoppingListsClick : undefined}
-          disabled={!isPaid}
+          className="flex items-center gap-1 border-emerald-400 text-emerald-900 hover:bg-emerald-100 relative"
+          onClick={onShoppingListsClick}
         >
           <ShoppingCart size={16} />
           Shopping
-          {!loading && !isPaid && <Crown size={12} className="text-yellow-600 ml-1" />}
         </Button>
         <Button
           variant="ghost"

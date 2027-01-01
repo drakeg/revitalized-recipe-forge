@@ -23,6 +23,15 @@ Acceptance: supported recipe pages can be imported; unsupported content fails cl
 - Verify shopping list generation, editing and check-off in browser on a deployed installation.
 - Audit usage limits and premium feature gates.
 
+## Sprint 2.5 — Food app consolidation (January 2027)
+
+- [x] USDA nutrition from lost-plates replaces the AI's numbers; no number when it can't be worked out.
+- [x] Optional ingredient swaps under recipes.
+- [x] PostDose planner at `/planner`, free and without sign-up; saving to an account needs no Premium.
+- [x] Ingredient groups ("For the sauce") are kept in shopping lists and nutrition.
+- [ ] Deploy, then redirect postdose-three.vercel.app to `/planner` and point the PostDose and HealthyEats READMEs here.
+- [ ] Archive healthyeats after the owner's go-ahead.
+
 ## Sprint 3 — SMB pilot readiness (planned)
 
 - Validate tenant/account isolation and permission boundaries.
