@@ -6,11 +6,13 @@ import { Plus } from "lucide-react";
 interface MealPlanningActionsProps {
   mealPlansCount: number;
   onCreateClick: () => void;
+  label?: string;
 }
 
 const MealPlanningActions: React.FC<MealPlanningActionsProps> = ({
   mealPlansCount,
   onCreateClick,
+  label = "Create Meal Plan",
 }) => {
   return (
     <div className="mb-6 flex justify-between items-center">
@@ -22,7 +24,7 @@ const MealPlanningActions: React.FC<MealPlanningActionsProps> = ({
         className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-2"
       >
         <Plus className="w-4 h-4" />
-        Create Meal Plan
+        {label}
       </Button>
     </div>
   );

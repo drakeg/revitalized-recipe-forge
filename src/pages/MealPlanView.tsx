@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import AddRecipeToMealPlanModal from "@/components/meal-planning/AddRecipeToMealPlanModal";
 import MealPlanCalendar from "@/components/meal-planning/MealPlanCalendar";
 import MealPlanHeader from "@/components/meal-planning/MealPlanHeader";
+import { useSubscriptionStatus } from "@/hooks/useSubscriptionStatus";
 import { useMealPlanActions } from "@/hooks/useMealPlanActions";
 
 interface MealPlan {
@@ -30,6 +31,7 @@ const MealPlanView: React.FC<MealPlanViewProps> = ({ session }) => {
   const { toast } = useToast();
   const [mealPlan, setMealPlan] = useState<MealPlan | null>(null);
   const [loading, setLoading] = useState(true);
+  const { subscribed: isPaid } = useSubscriptionStatus(session ?? null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const {
@@ -110,8 +112,8 @@ const MealPlanView: React.FC<MealPlanViewProps> = ({ session }) => {
         <MealPlanHeader
           mealPlan={mealPlan}
           onBack={() => navigate("/meal-planning")}
-          onAddRecipe={() => handleAddRecipe()}
-          onGenerateShoppingList={handleGenerateShoppingList}
+          onAddRecipe={isPaid ? () => handleAddRecipe() : undefined}
+          onGenerateShoppingList={isPaid ? handleGenerateShoppingList : undefined}
         />
 
         <Card>
@@ -123,7 +125,7 @@ const MealPlanView: React.FC<MealPlanViewProps> = ({ session }) => {
               mealPlanId={id!} 
               startDate={mealPlan.start_date}
               endDate={mealPlan.end_date}
-              onAddRecipe={handleAddRecipe}
+              onAddRecipe={isPaid ? handleAddRecipe : undefined}
               refreshTrigger={refreshTrigger}
             />
           </CardContent>

@@ -4,6 +4,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { api } from "@/starter/client";
+import { stripNutrition } from "@/lib/nutrition/recipe";
+import NutritionFacts from "@/components/NutritionFacts";
 import { parseRecipeMarkdown } from "@/lib/parseRecipeMarkdown";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import RecipeReviews from "@/components/rating/RecipeReviews";
@@ -78,7 +80,7 @@ const RecipeView: React.FC = () => {
 
   const handleShare = async () => {
     try {
-      await navigator.clipboard.writeText(recipe?.analysis || recipe?.original_text || "");
+      await navigator.clipboard.writeText(stripNutrition(recipe?.analysis || recipe?.original_text));
       toast({ title: "Copied", description: "Recipe text copied to clipboard." });
     } catch {
       toast({ title: "Could not copy", description: "Select and copy the recipe text manually.", variant: "destructive" });
@@ -107,7 +109,7 @@ const RecipeView: React.FC = () => {
     );
   }
 
-  const { title, ingredients, instructions, nutritionTable } = parseRecipeMarkdown(recipe.analysis || recipe.original_text);
+  const { title, servings, ingredients, instructions } = parseRecipeMarkdown(recipe.analysis || recipe.original_text);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-yellow-50">
@@ -162,7 +164,8 @@ const RecipeView: React.FC = () => {
             </TabsList>
             
             <TabsContent value="recipe" className="p-6 space-y-8">
-              {!ingredients.length && !instructions.length && <pre className="whitespace-pre-wrap font-sans text-sm">{recipe.analysis || recipe.original_text}</pre>}
+              {!ingredients.length && !instructions.length && <pre className="whitespace-pre-wrap font-sans text-sm">{stripNutrition(recipe.analysis || recipe.original_text)}</pre>}
+              {servings && <p className="text-emerald-700">{servings}</p>}
               {/* Ingredients */}
               {ingredients.length > 0 && (
                 <section>
@@ -187,44 +190,7 @@ const RecipeView: React.FC = () => {
                 </section>
               )}
 
-              {/* Nutrition Table */}
-              {nutritionTable && (
-                <section>
-                  <h2 className="text-xl font-semibold uppercase tracking-wide text-lime-700 mb-4">
-                    Nutrition Facts
-                  </h2>
-                  <div className="overflow-x-auto rounded border border-lime-300 bg-lime-50 p-4">
-                    <table className="min-w-[280px] w-auto border-collapse font-mono text-lime-900">
-                      <thead>
-                        <tr>
-                          {nutritionTable.headers.map((header, i) => (
-                            <th
-                              key={i}
-                              className="border-b-2 border-lime-400 pb-2 text-left font-bold text-sm uppercase px-3"
-                            >
-                              {header}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {nutritionTable.rows.map((row, idx) => (
-                          <tr key={idx}>
-                            {row.map((val, i) => (
-                              <td
-                                key={i}
-                                className="py-2 px-3 text-base font-semibold text-emerald-900"
-                              >
-                                {val}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              )}
+              <NutritionFacts text={recipe.analysis || recipe.original_text} />
             </TabsContent>
             
             <TabsContent value="reviews" className="p-6">

@@ -1,8 +1,9 @@
 
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { LayoutDashboard, Calendar, ShoppingCart, Crown, LogOut, Menu } from "lucide-react";
+import { CalendarHeart, LayoutDashboard, Calendar, ShoppingCart, Crown, LogOut, Menu } from "lucide-react";
 import UpgradeButton from "../UpgradeButton";
 
 interface MobileNavigationProps {
@@ -66,6 +67,9 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({
                 </div>
               )}
               
+              <Button asChild variant="ghost" className="justify-start">
+                <Link to="/planner" onClick={() => setIsOpen(false)}><CalendarHeart size={16} className="mr-2" />Free planner</Link>
+              </Button>
               <Button
                 variant="ghost"
                 className="justify-start"
@@ -79,33 +83,25 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({
               </Button>
               <Button
                 variant="ghost"
-                className={`justify-start ${!isPaid ? 'opacity-60' : ''}`}
+                className="justify-start"
                 onClick={() => {
-                  if (isPaid) {
-                    onMealPlansClick();
-                    setIsOpen(false);
-                  }
+                  onMealPlansClick();
+                  setIsOpen(false);
                 }}
-                disabled={!isPaid}
               >
                 <Calendar size={16} className="mr-2" />
                 Meal Plans
-                {!loading && !isPaid && <Crown size={12} className="text-yellow-600 ml-auto" />}
               </Button>
               <Button
                 variant="ghost"
-                className={`justify-start ${!isPaid ? 'opacity-60' : ''}`}
+                className="justify-start"
                 onClick={() => {
-                  if (isPaid) {
-                    onShoppingListsClick();
-                    setIsOpen(false);
-                  }
+                  onShoppingListsClick();
+                  setIsOpen(false);
                 }}
-                disabled={!isPaid}
               >
                 <ShoppingCart size={16} className="mr-2" />
                 Shopping Lists
-                {!loading && !isPaid && <Crown size={12} className="text-yellow-600 ml-auto" />}
               </Button>
               <Button
                 variant="ghost"

@@ -81,29 +81,25 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
       if (recipesError) throw recipesError;
       setRecipes(recipesData || []);
 
-      // Fetch meal plans if user is paid
-      if (isPaid) {
-        const { data: mealPlansData, error: mealPlansError } = await api
-          .from("meal_plans")
-          .select("*")
-          .eq("user_id", session?.user?.id)
-          .order("created_at", { ascending: false })
-          .limit(3);
+      const { data: mealPlansData, error: mealPlansError } = await api
+        .from("meal_plans")
+        .select("*")
+        .eq("user_id", session?.user?.id)
+        .order("created_at", { ascending: false })
+        .limit(3);
 
-        if (mealPlansError) throw mealPlansError;
-        setMealPlans(mealPlansData || []);
+      if (mealPlansError) throw mealPlansError;
+      setMealPlans(mealPlansData || []);
 
-        // Fetch shopping lists if user is paid
-        const { data: shoppingListsData, error: shoppingListsError } = await api
-          .from("shopping_lists")
-          .select("*")
-          .eq("user_id", session?.user?.id)
-          .order("created_at", { ascending: false })
-          .limit(3);
+      const { data: shoppingListsData, error: shoppingListsError } = await api
+        .from("shopping_lists")
+        .select("*")
+        .eq("user_id", session?.user?.id)
+        .order("created_at", { ascending: false })
+        .limit(3);
 
-        if (shoppingListsError) throw shoppingListsError;
-        setShoppingLists(shoppingListsData || []);
-      }
+      if (shoppingListsError) throw shoppingListsError;
+      setShoppingLists(shoppingListsData || []);
     } catch (error: any) {
       toast({
         title: "Error",
@@ -177,7 +173,7 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
         {/* Recipe Stats */}
         <DashboardStats recipes={recipes} />
 
-        <div className="grid gap-6 lg:grid-cols-2 mb-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-8">
           {/* Meal Plans Section */}
           <Card>
             <CardHeader>
@@ -188,7 +184,7 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {isPaid ? (
+              {isPaid || mealPlans.length > 0 ? (
                 <div className="space-y-4">
                   {mealPlans.length === 0 ? (
                     <p className="text-gray-500 text-center py-4">No meal plans yet</p>
@@ -206,12 +202,12 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
                   )}
                   <div className="flex gap-2">
                     <Button
-                      onClick={() => navigate("/meal-planning")}
+                      onClick={() => navigate(isPaid ? "/meal-planning" : "/planner")}
                       className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-2"
                       size="sm"
                     >
                       <Plus className="w-4 h-4" />
-                      Create Meal Plan
+                      {isPaid ? "Create Meal Plan" : "Free planner"}
                     </Button>
                     <Button
                       onClick={() => navigate("/meal-planning")}
@@ -241,7 +237,7 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {isPaid ? (
+              {isPaid || shoppingLists.length > 0 ? (
                 <div className="space-y-4">
                   {shoppingLists.length === 0 ? (
                     <p className="text-gray-500 text-center py-4">No shopping lists yet</p>
@@ -259,12 +255,12 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
                   )}
                   <div className="flex gap-2">
                     <Button
-                      onClick={() => navigate("/shopping-lists")}
+                      onClick={() => navigate(isPaid ? "/shopping-lists" : "/planner")}
                       className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-2"
                       size="sm"
                     >
                       <Plus className="w-4 h-4" />
-                      Create Shopping List
+                      {isPaid ? "Create Shopping List" : "Free planner"}
                     </Button>
                     <Button
                       onClick={() => navigate("/shopping-lists")}
@@ -286,7 +282,7 @@ const Dashboard: React.FC<DashboardProps> = ({ session }) => {
         </div>
 
         {/* Account Management Section */}
-        <div className="grid gap-6 mb-8">
+        <div className="grid grid-cols-1 gap-6 mb-8">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

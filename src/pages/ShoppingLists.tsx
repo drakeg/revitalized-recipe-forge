@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { Session } from "@/lib/session";
 import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
@@ -36,14 +36,8 @@ const ShoppingLists: React.FC<ShoppingListsProps> = ({ session }) => {
       return;
     }
 
-    if (!subscriptionLoading && !isPaid) {
-      // Show upgrade prompt but don't redirect immediately
-      return;
-    }
-
-    if (isPaid) {
-      fetchShoppingLists();
-    }
+    // Lists saved from the free planner are there without Premium too.
+    if (!subscriptionLoading) fetchShoppingLists();
   }, [session, isPaid, subscriptionLoading, navigate]);
 
   const fetchShoppingLists = async () => {
@@ -104,7 +98,7 @@ const ShoppingLists: React.FC<ShoppingListsProps> = ({ session }) => {
     return null; // Will redirect to auth
   }
 
-  if (subscriptionLoading) {
+  if (subscriptionLoading || (!isPaid && loading)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-lime-100">
         <Navbar loggedIn={true} userEmail={session.user?.email} session={session} />
@@ -118,7 +112,7 @@ const ShoppingLists: React.FC<ShoppingListsProps> = ({ session }) => {
     );
   }
 
-  if (!isPaid) {
+  if (!isPaid && !shoppingLists.length) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-lime-100">
         <Navbar loggedIn={true} userEmail={session.user?.email} session={session} />
@@ -141,6 +135,7 @@ const ShoppingLists: React.FC<ShoppingListsProps> = ({ session }) => {
                 <li>✅ Smart ingredient organization</li>
                 <li>✅ Check off items as you shop</li>
               </ul>
+              <p className="mb-6"><Link className="underline text-emerald-700" to="/planner">Build a week in the free planner</Link> and save its grocery list here without Premium.</p>
               <SubscriptionManager 
                 isPaid={isPaid} 
                 onRefreshStatus={refreshSubscription}
@@ -171,11 +166,11 @@ const ShoppingLists: React.FC<ShoppingListsProps> = ({ session }) => {
             Your Shopping Lists ({shoppingLists.length})
           </h2>
           <Button
-            onClick={() => setShowCreateModal(true)}
+            onClick={() => (isPaid ? setShowCreateModal(true) : navigate("/planner"))}
             className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
-            Create Shopping List
+            {isPaid ? "Create Shopping List" : "Open free planner"}
           </Button>
         </div>
 

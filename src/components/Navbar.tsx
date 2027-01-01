@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "@/starter/client";
 import { useRecipeUserStatus } from "@/hooks/useRecipeUserStatus";
@@ -8,7 +8,6 @@ import NavbarLogo from "./navbar/NavbarLogo";
 import AuthButtons from "./navbar/AuthButtons";
 import DesktopNavigation from "./navbar/DesktopNavigation";
 import MobileNavigation from "./navbar/MobileNavigation";
-import PremiumModal from "./PremiumModal";
 
 type NavbarProps = {
   loggedIn: boolean;
@@ -23,41 +22,9 @@ const Navbar: React.FC<NavbarProps> = ({ loggedIn, userEmail, session: propSessi
   const { isPaid, loading, session: hookSession, refreshSubscription } = useRecipeUserStatus(propSession);
   const effectiveSession = propSession || hookSession;
   
-  const [showPremiumModal, setShowPremiumModal] = useState(false);
-  const [modalFeature, setModalFeature] = useState({ name: "", description: "" });
-
   const handleLogout = async () => {
     await auth.signOut();
     window.location.href = "/";
-  };
-
-  const handlePremiumFeatureClick = (feature: string) => {
-    if (!loggedIn) {
-      navigate("/login");
-      return;
-    }
-    if (!isPaid) {
-      // Show premium modal instead of browser alert
-      if (feature === "Meal Plans") {
-        setModalFeature({
-          name: "Meal Planning",
-          description: "Plan your meals for the week, organize your cooking schedule, and create shopping lists automatically from your meal plans."
-        });
-      } else if (feature === "Shopping Lists") {
-        setModalFeature({
-          name: "Shopping Lists",
-          description: "Create and manage your shopping lists, automatically generate them from your meal plans, and organize your grocery shopping efficiently."
-        });
-      }
-      setShowPremiumModal(true);
-      return;
-    }
-    // Navigate to the actual feature
-    if (feature === "Meal Plans") {
-      navigate("/meal-planning");
-    } else if (feature === "Shopping Lists") {
-      navigate("/shopping-lists");
-    }
   };
 
   const handleNavClick = (path: string) => {
@@ -81,8 +48,8 @@ const Navbar: React.FC<NavbarProps> = ({ loggedIn, userEmail, session: propSessi
                 isPaid={isPaid}
                 loading={loading}
                 onDashboardClick={() => navigate("/dashboard")}
-                onMealPlansClick={() => handlePremiumFeatureClick("Meal Plans")}
-                onShoppingListsClick={() => handlePremiumFeatureClick("Shopping Lists")}
+                onMealPlansClick={() => handleNavClick("/meal-planning")}
+                onShoppingListsClick={() => handleNavClick("/shopping-lists")}
                 onLogout={handleLogout}
                 refreshSubscription={refreshSubscription}
               />
@@ -90,8 +57,8 @@ const Navbar: React.FC<NavbarProps> = ({ loggedIn, userEmail, session: propSessi
                 isPaid={isPaid}
                 loading={loading}
                 onDashboardClick={() => handleNavClick("/dashboard")}
-                onMealPlansClick={() => handlePremiumFeatureClick("Meal Plans")}
-                onShoppingListsClick={() => handlePremiumFeatureClick("Shopping Lists")}
+                onMealPlansClick={() => handleNavClick("/meal-planning")}
+                onShoppingListsClick={() => handleNavClick("/shopping-lists")}
                 onLogout={handleLogout}
                 refreshSubscription={refreshSubscription}
               />
@@ -99,13 +66,6 @@ const Navbar: React.FC<NavbarProps> = ({ loggedIn, userEmail, session: propSessi
           )}
         </div>
       </nav>
-
-      <PremiumModal
-        featureName={modalFeature.name}
-        description={modalFeature.description}
-        isOpen={showPremiumModal}
-        onClose={() => setShowPremiumModal(false)}
-      />
     </>
   );
 };

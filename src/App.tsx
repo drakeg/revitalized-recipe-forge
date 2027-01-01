@@ -18,6 +18,7 @@ import ShoppingListView from "./pages/ShoppingListView";
 import RecipeView from "./pages/RecipeView";
 import RecipeEditor from "./pages/RecipeEditor";
 import CollectionView from "./pages/CollectionView";
+import Planner from "./pages/Planner";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -37,6 +38,7 @@ const Pages = () => {
       <Route path="/" element={<Index session={session} />} />
       <Route path="/auth" element={<Navigate to="/login" replace />} />
       {["/signup", "/login", "/confirm", "/reset", "/setup", "/admin/*"].map((p) => <Route key={p} path={p} element={<StarterPage />} />)}
+      <Route path="/planner" element={<Planner session={session} />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/dashboard" element={<Dashboard session={session} />} />
       <Route path="/profile" element={<Profile session={session} />} />

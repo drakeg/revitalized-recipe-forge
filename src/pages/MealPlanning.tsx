@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { Session } from "@/lib/session";
 import { api } from "@/starter/client";
 import { useToast } from "@/hooks/use-toast";
@@ -40,14 +40,8 @@ const MealPlanning: React.FC<MealPlanningProps> = ({ session }) => {
       return;
     }
 
-    if (!subscriptionLoading && !isPaid) {
-      // Show upgrade prompt but don't redirect immediately
-      return;
-    }
-
-    if (isPaid) {
-      fetchMealPlans();
-    }
+    // Plans saved from the free planner are there without Premium too.
+    if (!subscriptionLoading) fetchMealPlans();
   }, [session, isPaid, subscriptionLoading, navigate]);
 
   const fetchMealPlans = async () => {
@@ -113,7 +107,7 @@ const MealPlanning: React.FC<MealPlanningProps> = ({ session }) => {
     return null; // Will redirect to auth
   }
 
-  if (subscriptionLoading) {
+  if (subscriptionLoading || (!isPaid && loading)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-lime-100">
         <Navbar loggedIn={true} userEmail={session.user?.email} session={session} />
@@ -127,7 +121,7 @@ const MealPlanning: React.FC<MealPlanningProps> = ({ session }) => {
     );
   }
 
-  if (!isPaid) {
+  if (!isPaid && !mealPlans.length) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-lime-100">
         <Navbar loggedIn={true} userEmail={session.user?.email} session={session} />
@@ -147,6 +141,7 @@ const MealPlanning: React.FC<MealPlanningProps> = ({ session }) => {
                 <li>✅ Recipe organization</li>
                 <li>✅ Save unlimited recipes</li>
               </ul>
+              <p className="mb-6"><Link className="underline text-emerald-700" to="/planner">Build a week in the free planner</Link> and save it here without Premium.</p>
               <SubscriptionManager 
                 isPaid={isPaid} 
                 onRefreshStatus={refreshSubscription}
@@ -181,7 +176,8 @@ const MealPlanning: React.FC<MealPlanningProps> = ({ session }) => {
           <>
             <MealPlanningActions
               mealPlansCount={mealPlans.length}
-              onCreateClick={() => setShowCreateModal(true)}
+              onCreateClick={isPaid ? () => setShowCreateModal(true) : () => navigate("/planner")}
+              label={isPaid ? "Create Meal Plan" : "Open free planner"}
             />
             <MealPlanList mealPlans={mealPlans} onRefresh={fetchMealPlans} />
           </>

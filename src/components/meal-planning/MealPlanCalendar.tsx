@@ -151,7 +151,7 @@ const MealPlanCalendar: React.FC<MealPlanCalendarProps> = ({
                         <h4 className="font-semibold text-emerald-800 capitalize">
                           {mealType}
                         </h4>
-                        <Button
+                        {onAddRecipe && <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => handleAddRecipe(date, mealType)}
@@ -159,7 +159,7 @@ const MealPlanCalendar: React.FC<MealPlanCalendarProps> = ({
                           title="Add Recipe"
                         >
                           <Plus className="w-3 h-3" />
-                        </Button>
+                        </Button>}
                       </div>
                       {meals.length === 0 ? (
                         <p className="text-gray-500 text-sm italic">No meals planned</p>

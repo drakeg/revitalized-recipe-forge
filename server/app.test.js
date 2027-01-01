@@ -9,6 +9,8 @@ import { extractRecipe } from './analyze.js'
 import { createApp } from './app.js'
 import { closePool } from './db.js'
 import { fetchPublic, isPublic } from './fetch-public.js'
+import { generatePlan, groceryGroups } from '../src/lib/planner/meal-plan.ts'
+import { accountPayload } from '../src/lib/planner/account.ts'
 
 const URL_ = process.env.TEST_DATABASE_URL
 const skip = URL_ ? false : 'TEST_DATABASE_URL is not set'
@@ -111,6 +113,30 @@ async function checkRules(amy, a, bob, b) {
   assert.equal((await amy('db', { table: 'shopping_list_items', op: 'update', values: { checked: true }, filters: [['eq', 'id', flour.id]], select: 'checked' })).data[0].checked, true)
   assert.deepEqual((await bob('db', { table: 'shopping_lists', op: 'select', filters: [['eq', 'id', generated.data]] })).data, [])
 
+  // Saving a week from the free planner: all or nothing, no duplicate recipes, private.
+  const week = generatePlan({ shotDay: 6, gentleDays: 2, diet: 'any', style: 'variety' })
+  const [{ day }] = await sql("select (current_date + 1)::text as day")
+  const store = groceryGroups(week).flatMap((g) => g.items), payload = accountPayload(week, [store[1]], day)
+  const count = async (who, table) => (await who('db', { table, op: 'select', select: 'id' })).data.length
+  const save = (who, p) => who('rpc/save_planner_week', { payload: p })
+  assert.equal((await save(browser(), payload)).status, 403)
+  const had = [await count(bob, 'recipes'), await count(bob, 'meal_plans')]
+  for (const bad of [{}, { ...payload, start_date: '1999-01-01' }, { ...payload, start_date: 'soon' }, { ...payload, groceries: [] }, { ...payload, recipes: payload.recipes.slice(1) },
+    { ...payload, meals: [{ ...payload.meals[0], day: 9 }] }, { ...payload, meals: [{ ...payload.meals[0], meal_type: 'brunch' }] }, { ...payload, recipes: [{ key: 'x', title: '', body: 'x' }] }]) assert.notEqual((await save(bob, bad)).status, 200)
+  assert.deepEqual([await count(bob, 'recipes'), await count(bob, 'meal_plans')], had, 'a refused plan leaves nothing behind')
+  const one = await save(bob, payload)
+  assert.equal(one.status, 200, JSON.stringify(one.error))
+  const inPlan = (await bob('db', { table: 'meal_plan_items', op: 'select', filters: [['eq', 'meal_plan_id', one.data.meal_plan_id]] })).data
+  assert.equal(inPlan.length, 28)
+  const inList = (await bob('db', { table: 'shopping_list_items', op: 'select', filters: [['eq', 'shopping_list_id', one.data.shopping_list_id]], order: [['created_at', true]] })).data
+  assert.deepEqual(inList.map((i) => i.ingredient), store)
+  assert.deepEqual(inList.filter((i) => i.checked).map((i) => i.ingredient), [store[1]])
+  const books = await count(bob, 'recipes')
+  assert.equal((await save(bob, payload)).status, 200)
+  assert.equal(await count(bob, 'recipes'), books, 'saving again reuses the recipes')
+  assert.deepEqual((await amy('db', { table: 'meal_plans', op: 'select', filters: [['eq', 'id', one.data.meal_plan_id]] })).data, [])
+  assert.equal((await save(amy, payload)).status, 200, 'two people can save the same meals')
+
   // Nobody can give themselves premium, admin or someone else's name
   const mine = [['eq', 'id', b]]
   for (const values of [{ is_paid: true }, { is_admin: true }, { email: 'amy@example.com' }]) assert.equal((await bob('db', { table: 'profiles', op: 'update', values, filters: mine })).status, 403)
@@ -170,11 +196,15 @@ test('new install: rules, subscriptions, analysis', { skip }, async () => {
   assert.equal((await guest('analyze', {})).status, 400)
   answers = { 'POST /v1/chat/completions': { choices: [{ message: { content: '# Better eggs' } }] } }
   assert.equal((await guest('analyze', { title: 'Eggs', text: 'eggs' })).data.result, '# Better eggs')
+  const sent = JSON.parse(calls.at(-1).body).messages.map((m) => m.content).join(' ')
+  assert.match(sent, /Serves N/); assert.doesNotMatch(sent, /nutrition label/i)
+  answers = { 'POST /v1/chat/completions': { choices: [{ message: { content: '# Eggs\n\n## Nutrition\n| Calories | 123 |' } }] } }
+  assert.equal((await guest('analyze', { text: 'eggs' })).data.result, '# Eggs', 'AI nutrition never reaches the page')
   for (const url of ['http://127.0.0.1/', 'http://localhost:5432/', 'http://169.254.169.254/latest/meta-data', 'file:///etc/passwd']) {
     const [who] = [browser(`10.0.1.${url.length}`)]
     assert.equal((await who('analyze', { url })).error.code, 'bad_url', url)
   }
-  for (let i = 0; i < 4; i++) await guest('analyze', { text: 'eggs' })
+  for (let i = 0; i < 3; i++) await guest('analyze', { text: 'eggs' })
   assert.equal((await guest('analyze', { text: 'eggs' })).status, 429)
   delete process.env.DEEPSEEK_API_KEY
 })

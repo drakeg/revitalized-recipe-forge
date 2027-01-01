@@ -1,5 +1,6 @@
 
 import React from "react";
+import NutritionFacts from "@/components/NutritionFacts";
 import { parseRecipeMarkdown } from "@/lib/parseRecipeMarkdown";
 import { useRecipeUserStatus } from "@/hooks/useRecipeUserStatus";
 
@@ -12,7 +13,7 @@ const RecipeAnalysisResult: React.FC<RecipeAnalysisResultProps> = ({ result, ses
   const { isPaid } = useRecipeUserStatus(session);
   
   // Parse the markdown result to extract different sections
-  const { title, ingredients, instructions, nutritionTable } = parseRecipeMarkdown(result);
+  const { title, servings, ingredients, instructions } = parseRecipeMarkdown(result);
 
   // Disable text selection and copying for non-paid users
   const textStyle = !isPaid ? {
@@ -57,6 +58,7 @@ const RecipeAnalysisResult: React.FC<RecipeAnalysisResultProps> = ({ result, ses
         </section>
       )}
 
+      {servings && <p className="text-emerald-700">{servings}</p>}
       {/* Ingredients */}
       {ingredients.length > 0 && (
         <section>
@@ -81,44 +83,7 @@ const RecipeAnalysisResult: React.FC<RecipeAnalysisResultProps> = ({ result, ses
         </section>
       )}
 
-      {/* Nutrition Table */}
-      {nutritionTable && (
-        <section>
-          <h3 className="text-lg font-semibold uppercase tracking-wide text-lime-700 mb-3">
-            Nutrition Facts
-          </h3>
-          <div className="overflow-x-auto rounded border border-lime-300 bg-lime-50 p-3">
-            <table className="min-w-[280px] w-auto border-collapse font-mono text-lime-900">
-              <thead>
-                <tr>
-                  {nutritionTable.headers.map((header, i) => (
-                    <th
-                      key={i}
-                      className="border-b-2 border-lime-400 pb-1 text-left font-bold text-sm uppercase px-2"
-                    >
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {nutritionTable.rows.map((row, idx) => (
-                  <tr key={idx}>
-                    {row.map((val, i) => (
-                      <td
-                        key={i}
-                        className="py-1 px-2 text-base font-semibold text-emerald-900"
-                      >
-                        {val}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
+      <NutritionFacts text={result} />
     </div>
   );
 };
